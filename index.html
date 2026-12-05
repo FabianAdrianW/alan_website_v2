@@ -130,7 +130,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 <div id="bg"><img src="photos/002_Cvx4EUmMLyB.jpg" alt=""></div>
 <div id="stage"></div>
-<div id="hint">kliknij ekran — <b>wejdź w kadr</b></div>
 <div id="veil"></div>
 
 <section id="ui" data-info="1" aria-label="Galeria w ekranie aparatu">
@@ -359,9 +358,9 @@ const HOME={pos:HOME0.pos.clone(),look:HOME0.look.clone()};
 function frameHome(){
   const a=innerWidth/innerHeight;
   // szeroki ekran: aparat w prawej części kadru, Alan po lewej patrzy na niego
-  const off=new THREE.Vector3(a>1.2?-3.6:0,0,0);
+  const off=new THREE.Vector3(a>1.2?-5.2:0,0,0);
   HOME.pos.copy(HOME0.pos).add(off);HOME.look.copy(HOME0.look).add(off);
-  const k=a<1?1.55/a*0.9:(a>1.2?1.14:1);      // pion: odsuń kamerę
+  const k=a<1?1.55/a*1.15:(a>1.2?1.5:1.3);      // pion: odsuń kamerę
   cam.position.copy(HOME.pos).sub(HOME.look).multiplyScalar(Math.max(1,k)).add(HOME.look);
   cam.lookAt(HOME.look);
 }
@@ -370,7 +369,7 @@ frameHome();
 /* --- intro: wyłonienie z ciemności --- */
 const t0=performance.now();
 let mode='intro';    // intro | idle | diving | inside | surfacing
-const veil=document.getElementById('veil'),hint=document.getElementById('hint'),bg=document.getElementById('bg');
+const veil=document.getElementById('veil'),hint={classList:{add(){},remove(){}}},bg=document.getElementById('bg');
 requestAnimationFrame(()=>veil.style.opacity=0);
 setTimeout(()=>hint.classList.add('on'),1800);
 
