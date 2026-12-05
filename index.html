@@ -30,11 +30,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes glint{0%,55%{transform:translateX(-45%)}85%,100%{transform:translateX(45%)}}
 .diving #scr::before,.diving #scr::after{opacity:0;animation:none}
 /* napisy na papierowym tle — leżą w płaszczyźnie zdjęcia (pochylone jak tło) */
-#menu{position:absolute;left:16.2%;top:15.5%;display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*.35);transform:rotate(10.5deg);transform-origin:0 0;transition:opacity .5s}
+#menu{position:absolute;left:16.2%;top:15.5%;width:21%;transform:rotate(10.5deg);transform-origin:0 0;transition:opacity .5s}
+#menu .sig{display:block;font:500 calc(var(--u)*.78)/1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.32em;text-transform:uppercase;color:#2a2a2a;mix-blend-mode:multiply;margin-bottom:calc(var(--u)*.9)}
+#menu .v{display:none;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*.35)}
+#menu[data-v=menu] .v[data-v=menu],#menu[data-v=about] .v[data-v=about],#menu[data-v=contact] .v[data-v=contact]{display:flex}
 #menu button,#menu a{font:400 calc(var(--u)*3.4)/.92 Anton,"Arial Narrow",Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase;color:#141414;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;mix-blend-mode:multiply;opacity:.88;transition:color .35s,opacity .35s,text-shadow .35s,transform .35s}
-#menu a{font-size:calc(var(--u)*1.9);margin-top:calc(var(--u)*.6)}
-#menu .sig{font:500 calc(var(--u)*.78)/1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.32em;text-transform:uppercase;color:#2a2a2a;mix-blend-mode:multiply;margin-bottom:calc(var(--u)*.9)}
+#menu a.small{font-size:calc(var(--u)*1.9);margin-top:calc(var(--u)*.6)}
+#menu h2{font:400 calc(var(--u)*3.4)/.92 Anton,"Arial Narrow",Impact,sans-serif;text-transform:uppercase;color:#141414;mix-blend-mode:multiply;opacity:.9;margin-bottom:calc(var(--u)*.5)}
+#menu p{font:400 calc(var(--u)*.86)/1.55 Inter,system-ui,sans-serif;color:#1c1c1c;mix-blend-mode:multiply;max-width:100%;margin-bottom:calc(var(--u)*.35)}
+#menu dl{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*.18) calc(var(--u)*.9);margin:calc(var(--u)*.45) 0 calc(var(--u)*.3);font:500 calc(var(--u)*.68)/1.3 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;mix-blend-mode:multiply}
+#menu dt{color:#5a5a5a}#menu dd{color:#151515}
+#menu a.big{font-size:calc(var(--u)*2.7);line-height:1.05;margin-top:calc(var(--u)*.4);text-transform:none}
+#menu .lbl{margin-top:calc(var(--u)*.3);font:500 calc(var(--u)*.68)/1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:#4a4a4a;mix-blend-mode:multiply}
+#menu button.back{font:500 calc(var(--u)*.78)/1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.24em;margin-top:calc(var(--u)*.9)}
 #menu button:hover,#menu a:hover,#menu button:focus-visible,#menu a:focus-visible{color:#ff4a14;opacity:1;mix-blend-mode:normal;text-shadow:0 0 calc(var(--u)*.6) rgba(255,90,20,.55),0 0 calc(var(--u)*1.8) rgba(255,70,10,.25);transform:translateX(calc(var(--u)*.4));outline:0}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;background:radial-gradient(circle at var(--fx,60%) var(--fy,20%),#fff 0,rgba(255,255,255,.92) 6%,rgba(250,248,244,.55) 30%,rgba(245,242,238,.2) 60%,rgba(245,242,238,0) 85%)}
 .diving #menu{opacity:0;pointer-events:none}
 #veil{position:fixed;inset:0;background:#000;pointer-events:none;opacity:1;transition:opacity 1.6s ease}
 
@@ -127,24 +137,41 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 
 <div id="stage" aria-label="Aparat Alana na skale — kliknij ekran aparatu">
   <div id="world">
     <div class="L" id="Lbg"><img src="scene/bg.jpg" alt="Postać w masce kota z aparatem — zdjęcie Alana">
-      <nav id="menu" aria-label="Nawigacja">
+      <nav id="menu" aria-label="Nawigacja" data-v="menu">
         <span class="sig">Alan · fotograf</span>
-        <button data-go="gallery">Portfolio</button>
-        <button data-go="about">O mnie</button>
-        <button data-go="contact">Kontakt</button>
-        <a href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">Instagram ↗</a>
+        <div class="v" data-v="menu">
+          <button data-go="gallery">Portfolio</button>
+          <button data-go="about">O mnie</button>
+          <button data-go="contact">Kontakt</button>
+          <a class="small" href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">Instagram ↗</a>
+        </div>
+        <div class="v" data-v="about" aria-live="polite">
+          <h2>O mnie</h2>
+          <p>Fotograf i artysta z Wrocławia. Pracuję w niskim, ciągłym świetle i nie retuszuję — kadr ma zostać prawdziwy, nie poprawiony.</p>
+          <p>Portrety, sylwetki, ciało w świetle i cieniu. Szukam momentu, w którym zdjęcie przestaje być ładne, a zaczyna być czyjeś.</p>
+          <dl><dt>Miasto</dt><dd>Wrocław</dd><dt>Światło</dt><dd>ciągłe, niskie</dd><dt>Retusz</dt><dd>brak</dd><dt>Kadry</dt><dd id="kadry">179</dd></dl>
+          <button class="back" data-go="menu">← wróć</button>
+        </div>
+        <div class="v" data-v="contact" aria-live="polite">
+          <h2>Kontakt</h2>
+          <p>Sesje, współprace, okładki, wystawy. Napisz w kilku zdaniach, co masz w głowie — odpiszę.</p>
+          <a class="big" href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">@wwwwalan ↗</a>
+          <span class="lbl">Instagram · najszybciej</span>
+          <button class="back" data-go="menu">← wróć</button>
+        </div>
       </nav>
     </div>
     <div class="L" id="Lscr" style="pointer-events:none"><div id="lcdHi"></div><button id="scr" style="pointer-events:auto" aria-label="Wejdź w ekran aparatu"></button></div>
   </div>
 </div>
+<div id="flash"></div>
 <div id="veil"></div>
 
 <section id="ui" data-info="1" aria-label="Galeria w ekranie aparatu">
@@ -239,11 +266,24 @@ function startDive(after){
   dvAnim={t:performance.now(),dur:2600,from:0,to:1,done:()=>enterInside()};
 }
 scr.addEventListener('click',()=>startDive());
-document.getElementById('menu').addEventListener('click',e=>{
+/* podstrony: cyk flesza z lampy na aparacie, w błysku napisy zamieniają się w treść */
+const menu=document.getElementById('menu'),flash=document.getElementById('flash');
+const FL={x:1645,y:305};                       // lampa błyskowa w pikselach kadru
+let flashing=false;
+function flashTo(v){
+  if(flashing||mode!=='idle'||menu.dataset.v===v)return;
+  flashing=true;
+  flash.style.setProperty('--fx',(ox+FL.x*k)+'px');flash.style.setProperty('--fy',(oy+FL.y*k)+'px');
+  const a=flash.animate([{opacity:0},{opacity:1,offset:.08},{opacity:.85,offset:.2},{opacity:0}],{duration:700,easing:'cubic-bezier(.2,.6,.3,1)'});
+  setTimeout(()=>{menu.dataset.v=v;},90);
+  a.onfinish=()=>flashing=false;
+}
+menu.addEventListener('click',e=>{
   const b=e.target.closest('button[data-go]');if(!b)return;
   const go=b.dataset.go;
-  startDive(go==='about'?()=>Q[1].fn():go==='contact'?()=>Q[2].fn():null);
+  if(go==='gallery')startDive();else flashTo(go);
 });
+addEventListener('keydown',e=>{if(e.key==='Escape'&&mode==='idle'&&menu.dataset.v!=='menu')flashTo('menu');});
 addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&mode==='idle'&&!e.target.closest('#menu')){e.preventDefault();startDive();}});
 
 function surface(){
@@ -433,7 +473,7 @@ $('exit').onclick=surface;
 /* znaczniki pozycji wokół pokrętła */
 (()=>{const w=$('dialWrap');for(let i=0;i<4;i++){const t=document.createElement('span');t.className='tick';const a=i*90-90;t.style.transform=`rotate(${a}deg) translate(98px)`;w.appendChild(t);}})();
 
-loadPhotos();
+loadPhotos().then(()=>{const e=document.getElementById('kadry');if(e)e.textContent=photos.length;});
 </script>
 </body>
 </html>
