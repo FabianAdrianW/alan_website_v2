@@ -21,10 +21,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #world{position:absolute;left:0;top:0;will-change:transform}
 .L{position:absolute;inset:0;will-change:transform}
 .L img,.L video{display:block;width:100%;height:100%;object-fit:cover}
-#scr{position:absolute;left:11.14%;top:19.12%;width:6.7%;height:9.88%;cursor:pointer;border-radius:2px;overflow:hidden;outline:0}
-#lcdHi{position:absolute;left:11.14%;top:19.12%;width:6.7%;height:9.88%;background:url(photos/022_DKFWFrEshMe.jpg) 62.9% 100%/175.6% 119.1% no-repeat;filter:brightness(.75);opacity:0}
-#scr::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 50%,rgba(225,232,245,.16),rgba(225,232,245,0) 75%);animation:breathe 3.6s ease-in-out infinite;transition:opacity .4s}
-#scr::after{content:"";position:absolute;inset:-60% -120%;background:linear-gradient(115deg,transparent 42%,rgba(240,245,255,.22) 49%,rgba(240,245,255,.05) 52%,transparent 58%);animation:glint 9s cubic-bezier(.5,0,.3,1) infinite;mix-blend-mode:screen}
+#scr{position:absolute;left:59.20%;top:27.08%;width:7.38%;height:7.57%;cursor:pointer;border-radius:2px;overflow:hidden;outline:0}
+#lcdHi{position:absolute;left:59.20%;top:27.08%;width:7.38%;height:7.57%;border-radius:3px;background:url(photos/001_DFlBwdFMvqQ.jpg) center/cover no-repeat;filter:brightness(.55);opacity:0}
+#scr::before{content:"";position:absolute;inset:0;border-radius:3px;background:radial-gradient(80% 85% at 50% 50%,rgba(170,195,230,.17),rgba(170,195,230,.05) 70%,rgba(170,195,230,0));box-shadow:0 0 18px 2px rgba(170,195,230,.06);animation:breathe 4.2s ease-in-out infinite;transition:opacity .4s}
+#scr::after{content:"";position:absolute;inset:-60% -120%;background:linear-gradient(115deg,transparent 44%,rgba(235,242,255,.16) 49.5%,rgba(235,242,255,.04) 52%,transparent 57%);animation:glint 10s cubic-bezier(.5,0,.3,1) infinite;mix-blend-mode:screen}
 #scr:hover::before,#scr:focus-visible::before{animation:none;opacity:1;background:radial-gradient(75% 75% at 50% 50%,rgba(235,240,250,.3),rgba(235,240,250,.04) 80%)}
 @keyframes breathe{0%,100%{opacity:.35}50%{opacity:1}}
 @keyframes glint{0%,55%{transform:translateX(-45%)}85%,100%{transform:translateX(45%)}}
@@ -124,8 +124,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 <div id="stage" aria-label="Aparat Alana na skale — kliknij ekran aparatu">
   <div id="world">
-    <div class="L" id="Lbg"><img src="scene/bg.jpg" alt="Mężczyzna nad morzem — zdjęcie Alana"></div>
-    <div class="L" id="Lfg"><img src="scene/fg.webp" alt="Aparat na statywie"></div>
+    <div class="L" id="Lbg"><img src="scene/bg.jpg" alt="Postać w masce kota z aparatem — zdjęcie Alana"></div>
     <div class="L" id="Lscr" style="pointer-events:none"><div id="lcdHi"></div><button id="scr" style="pointer-events:auto" aria-label="Wejdź w ekran aparatu"></button></div>
   </div>
 </div>
@@ -164,10 +163,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* =========================================================
    1. ŚWIAT ZE ZDJĘCIA — warstwy głębi + wejście w ekran
    ========================================================= */
-const IW=2560,IH=1440;                         // wymiary kadru
-const SC={x:285.3,y:275.3,w:171.4,h:142.3};           // ekran LCD w pikselach kadru
+const IW=2576,IH=1717;                         // wymiary kadru
+const SC={x:1525,y:465,w:190,h:130};           // ekran LCD w pikselach kadru
 const stage=document.getElementById('stage'),world=document.getElementById('world');
-const Lbg=document.getElementById('Lbg'),Lfg=document.getElementById('Lfg'),Lscr=document.getElementById('Lscr');
+const Lbg=document.getElementById('Lbg'),Lscr=document.getElementById('Lscr');
 const veil=document.getElementById('veil'),scr=document.getElementById('scr'),lcdHi=document.getElementById('lcdHi');
 let mode='intro',k=1,ox=0,oy=0;
 
@@ -176,11 +175,11 @@ function layout(){
   k=Math.max(vw/IW,vh/IH);
   const w=IW*k,h=IH*k;
   // wąskie ekrany: aparat ok. 62% szerokości
-  ox=w>vw*1.15?Math.min(0,Math.max(vw-w,vw*.3-(SC.x+SC.w/2)*k)):(vw-w)/2;
+  ox=w>vw*1.15?Math.min(0,Math.max(vw-w,vw*.6-(SC.x+SC.w/2)*k)):(vw-w)/2;
   oy=(vh-h)/2;
   Object.assign(world.style,{width:w+'px',height:h+'px',transform:`translate(${ox}px,${oy}px)`});
   const o=`${(SC.x+SC.w/2)/IW*100}% ${(SC.y+SC.h/2)/IH*100}%`;
-  [Lbg,Lfg,Lscr].forEach(l=>l.style.transformOrigin=o);
+  [Lbg,Lscr].forEach(l=>l.style.transformOrigin=o);
 }
 layout();addEventListener('resize',()=>{if(mode!=='inside')layout();});
 
@@ -192,12 +191,10 @@ function frame(now){
   const sw=SC.w*k,sh=SC.h*k;
   const Sf=Math.max(innerWidth/sw,innerHeight/sh)*1.12; // skala, przy której ekran wypełnia okno
   const S=1+(Sf-1)*Math.pow(dv,2.2);
-  const Sb=1+(Math.pow(Sf,.42)-1)*Math.pow(dv,1.6);      // tło rośnie wolniej → paralaksa głębi
   // przesunięcie: punkt ekranu jedzie do środka okna
   const cx=ox+(SC.x+SC.w/2)*k,cy=oy+(SC.y+SC.h/2)*k;
   const mx=(innerWidth/2-cx)*ease(dv),my=(innerHeight/2-cy)*ease(dv);
-  Lbg.style.transform=`translate(${mx}px,${my}px) scale(${Sb})`;
-  Lfg.style.transform=Lscr.style.transform=`translate(${mx}px,${my}px) scale(${S})`;
+  Lbg.style.transform=Lscr.style.transform=`translate(${mx}px,${my}px) scale(${S})`;
   lcdHi.style.opacity=Math.min(1,Math.max(0,(dv-.3)/.35));
   requestAnimationFrame(frame);
 }
