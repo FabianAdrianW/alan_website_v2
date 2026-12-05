@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alan — wejdź w kadr</title>
+<style>
+:root{
+  --ink:#8c9198;      /* tekst OSD — max ~41% luminancji */
+  --ink-dim:#4d5157;
+  --blue:#4f86b8;     /* niebieski ikon odtwarzania */
+  --btn-a:#2a2b2d;--btn-b:#121314;--btn-c:#070708;
+  --panel-w:220px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--ink);font:13px/1.4 "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- SCENA 3D ---------- */
+#stage{position:fixed;inset:0;background:radial-gradient(120% 90% at 45% 42%,#121212 0%,#060606 55%,#000 100%)}
+#stage canvas{display:block;width:100%;height:100%;cursor:pointer}
+#hint{position:fixed;left:50%;bottom:6.5vh;transform:translateX(-50%);letter-spacing:.32em;text-transform:uppercase;font-size:11px;color:var(--ink-dim);opacity:0;transition:opacity 1.2s ease;pointer-events:none;white-space:nowrap}
+#hint.on{opacity:1}
+#hint b{color:var(--ink);font-weight:400}
+#veil{position:fixed;inset:0;background:#000;pointer-events:none;opacity:1;transition:opacity 1.6s ease}
+
+/* ---------- WNĘTRZE EKRANU ---------- */
+#ui{position:fixed;inset:0;background:#000;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
+#ui.on{opacity:1;visibility:visible;transition:opacity .7s ease}
+#view{position:absolute;inset:0 var(--panel-w) 0 0;overflow:hidden}
+.frame{position:absolute;inset:6vh 4vw;display:flex;align-items:center;justify-content:center;transition:opacity .55s ease}
+.frame img{max-width:100%;max-height:100%;object-fit:contain;display:block;transform-origin:50% 50%;transition:transform .35s cubic-bezier(.2,.7,.2,1);user-select:none;-webkit-user-drag:none}
+.frame.zoom{cursor:crosshair}
+.frame.zoom img{transition:transform .12s linear}
+
+/* OSD w stylu odtwarzania z aparatu */
+.osd{position:absolute;font-size:12px;letter-spacing:.06em;color:var(--ink);pointer-events:none;transition:opacity .3s}
+#osdTL{top:22px;left:26px}
+#osdTR{top:22px;right:26px;text-align:right}
+#osdBL{bottom:22px;left:26px}
+#osdBR{bottom:22px;right:26px;text-align:right}
+#hist{position:absolute;right:26px;bottom:52px;width:150px;height:64px;opacity:.85}
+.osd .blue{color:var(--blue)}
+[data-info="0"] .osd,[data-info="0"] #hist{opacity:0}
+[data-info="1"] #hist,[data-info="1"] .lvl2{opacity:0}
+
+/* index (SET) */
+#index{position:absolute;inset:6vh 4vw;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:10px;opacity:0;pointer-events:none;transition:opacity .35s}
+#index.on{opacity:1;pointer-events:auto}
+#index div{background:#0a0a0a center/cover no-repeat;outline:1px solid #161616;cursor:pointer;transition:outline-color .2s}
+#index div.sel{outline:2px solid var(--blue)}
+
+/* Q menu */
+#qmenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:300px;background:#050505;outline:1px solid #1b1c1e;padding:10px 0;opacity:0;pointer-events:none;transition:opacity .25s}
+#qmenu.on{opacity:1;pointer-events:auto}
+#qmenu .t{padding:6px 22px 10px;font-size:10px;letter-spacing:.3em;color:var(--ink-dim)}
+#qmenu button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:11px 22px;letter-spacing:.08em}
+#qmenu button.sel{background:#0f1a24;color:#a7b4c2}
+#qmenu button span{color:var(--ink-dim)}
+#sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,80%);background:#050505;outline:1px solid #1b1c1e;padding:26px 28px;line-height:1.75;opacity:0;pointer-events:none;transition:opacity .25s}
+#sheet.on{opacity:1;pointer-events:auto}
+#sheet h2{font-weight:400;font-size:11px;letter-spacing:.3em;color:var(--ink-dim);margin-bottom:14px}
+#sheet a{color:#a7b4c2}
+
+/* ---------- PANEL PRZYCISKÓW ---------- */
+#panel{position:absolute;top:0;right:0;bottom:0;width:var(--panel-w);display:grid;place-items:center}
+.pad{display:grid;grid-template-columns:64px 64px;grid-template-rows:64px 64px 190px 64px;gap:16px 22px;transform:translateX(-6px)}
+.btn{width:54px;height:54px;border-radius:50%;justify-self:center;align-self:center;display:grid;place-items:center;font-size:11px;letter-spacing:.04em;color:#9aa3ad;
+  background:radial-gradient(circle at 36% 30%,var(--btn-a),var(--btn-b) 58%,var(--btn-c));
+  box-shadow:0 0 0 3px #050505,0 0 0 4px #1a1b1d,inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 4px rgba(0,0,0,.6),0 3px 8px #000;
+  transition:transform .08s,box-shadow .2s,color .2s}
+.btn:hover{color:#c3ccd6;box-shadow:0 0 0 3px #050505,0 0 0 4px #26282b,inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 4px rgba(0,0,0,.6),0 3px 8px #000}
+.btn:active,.btn.press{transform:scale(.94);box-shadow:0 0 0 3px #050505,0 0 0 4px #1a1b1d,inset 0 2px 5px rgba(0,0,0,.8)}
+.btn.on{color:#c7d6e6;box-shadow:0 0 0 3px #050505,0 0 0 4px #2f4a63,inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 4px rgba(0,0,0,.6),0 3px 8px #000}
+.btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.btn.q{font-family:Arial,Helvetica,sans-serif;font-size:13px}
+.btn.q i{display:grid;place-items:center;width:20px;height:20px;border:1.6px solid currentColor;border-radius:3px;font-style:normal}
+#bZoom{grid-column:1;grid-row:1}
+#bInfo{grid-column:1;grid-row:2}
+#bQ{grid-column:2;grid-row:2}
+#dialWrap{grid-column:1/3;grid-row:3;justify-self:center;position:relative;width:178px;height:178px}
+#bPlay{grid-column:1;grid-row:4}
+#bPlay svg{stroke:var(--blue)}
+#bPlay.on svg{stroke:#8fb8de}
+
+#dial{position:absolute;inset:0;border-radius:50%;touch-action:none;cursor:grab;
+  background:
+    radial-gradient(circle,transparent 58%,rgba(0,0,0,.55) 59%,transparent 62%),
+    repeating-conic-gradient(from 0deg,#1e1f21 0deg 3.2deg,#08080a 3.2deg 7.2deg),
+    #111;
+  box-shadow:0 0 0 4px #050505,0 0 0 5px #1c1d1f,inset 0 0 18px rgba(0,0,0,.9),0 6px 18px #000}
+#dial:active{cursor:grabbing}
+#dial::after{content:"";position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle at 40% 32%,#1d1e20,#0b0b0c 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 -3px 8px rgba(0,0,0,.8)}
+#bSet{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);z-index:2;font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:13px;letter-spacing:.06em}
+#bSet:active,#bSet.press{transform:translate(-50%,-50%) scale(.94)}
+.tick{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#2b2d30;z-index:1;pointer-events:none}
+
+#exit{position:absolute;top:18px;right:calc(var(--panel-w) + 18px);font-size:10px;letter-spacing:.3em;color:var(--ink-dim);opacity:.0;transition:opacity .3s}
+#ui:hover #exit{opacity:1}
+#exit:hover{color:var(--ink)}
+
+@media (max-width:760px){
+  :root{--panel-w:0px}
+  #view{inset:0 0 230px 0}
+  #panel{top:auto;height:230px;width:100%}
+  .pad{grid-template-columns:54px 150px 54px;grid-template-rows:54px 54px;gap:14px 18px;transform:none}
+  #bZoom{grid-column:1;grid-row:1}#bInfo{grid-column:1;grid-row:2}#bQ{grid-column:3;grid-row:1}#bPlay{grid-column:3;grid-row:2}
+  #dialWrap{grid-column:2;grid-row:1/3;width:150px;height:150px}
+  #index{grid-template-columns:repeat(3,1fr)}
+  #exit{right:18px;opacity:1}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+
+<div id="stage"></div>
+<div id="hint">kliknij ekran — <b>wejdź w kadr</b></div>
+<div id="veil"></div>
+
+<section id="ui" data-info="1" aria-label="Galeria w ekranie aparatu">
+  <div id="view">
+    <div class="frame" id="fA"><img alt=""></div>
+    <div class="frame" id="fB" style="opacity:0"><img alt=""></div>
+    <div id="index"></div>
+    <div class="osd" id="osdTL"><span class="blue">▶</span> <span id="cnt">001/001</span></div>
+    <div class="osd lvl2" id="osdTR"><span id="dims">—</span></div>
+    <div class="osd" id="osdBL"><span id="date">—</span></div>
+    <div class="osd" id="osdBR">wwwwalan</div>
+    <canvas id="hist" width="300" height="128"></canvas>
+    <div id="qmenu" role="menu"><div class="t">SZYBKIE MENU</div></div>
+    <div id="sheet"></div>
+  </div>
+  <button id="exit">ESC — WYJDŹ Z APARATU</button>
+
+  <div id="panel">
+    <div class="pad">
+      <button class="btn" id="bZoom" aria-label="Lupa — powiększenie"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+      <button class="btn" id="bInfo" aria-label="Informacje o zdjęciu">INFO</button>
+      <button class="btn q" id="bQ" aria-label="Szybkie menu"><i>Q</i></button>
+      <div id="dialWrap">
+        <div id="dial" aria-label="Pokrętło — przewijanie zdjęć" role="slider" tabindex="0"></div>
+        <button class="btn" id="bSet" aria-label="SET — indeks / wybór">SET</button>
+      </div>
+      <button class="btn" id="bPlay" aria-label="Pokaz slajdów"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* =========================================================
+   1. MODEL APARATU — proceduralny, statyczny (bez obrotu)
+   ========================================================= */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+scene.environmentIntensity = 0.35;
+
+const cam = new THREE.PerspectiveCamera(28,innerWidth/innerHeight,0.05,200);
+
+/* --- tekstury --- */
+function noiseTex(size,amp,seed=7){
+  const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');
+  const d=g.createImageData(size,size);let s=seed;
+  const rnd=()=>((s=(s*16807)%2147483647)/2147483647);
+  for(let i=0;i<d.data.length;i+=4){const v=128+(rnd()-.5)*amp;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}
+  g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+}
+const rubberBump = noiseTex(256,255,11); rubberBump.repeat.set(5,5);
+const bodyBump   = noiseTex(256,60,3);   bodyBump.repeat.set(3,3);
+
+function labelTex(txt,{size=128,font='bold 34px Arial',color='#c9d2dc',box=false,icon=null}={}){
+  const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');
+  g.fillStyle='#141516';g.fillRect(0,0,size,size);
+  g.strokeStyle=g.fillStyle=color;g.lineWidth=5;g.textAlign='center';g.textBaseline='middle';
+  if(icon==='zoom'){g.beginPath();g.arc(size*.46,size*.46,size*.16,0,7);g.stroke();g.beginPath();g.moveTo(size*.58,size*.58);g.lineTo(size*.72,size*.72);g.stroke();}
+  else if(icon==='play'){g.strokeStyle=g.fillStyle='#4f86b8';g.strokeRect(size*.3,size*.34,size*.4,size*.32);g.beginPath();g.moveTo(size*.45,size*.42);g.lineTo(size*.57,size*.5);g.lineTo(size*.45,size*.58);g.fill();}
+  else if(icon==='trash'){g.strokeStyle='#4f86b8';g.strokeRect(size*.38,size*.38,size*.24,size*.3);g.beginPath();g.moveTo(size*.33,size*.36);g.lineTo(size*.67,size*.36);g.stroke();}
+  else{ g.font=font; if(box){g.strokeRect(size*.33,size*.33,size*.34,size*.34);} g.fillText(txt,size/2,size/2+2);}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.center.set(.5,.5);t.rotation=Math.PI/2;return t;
+}
+
+/* --- materiały (czerń matowa, guma, plastik przycisków, metal) --- */
+const M = {
+  body:   new THREE.MeshPhysicalMaterial({color:0x0e0e0f,roughness:.58,metalness:0,clearcoat:.15,clearcoatRoughness:.6,bumpMap:bodyBump,bumpScale:.004}),
+  rubber: new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.93,bumpMap:rubberBump,bumpScale:.03}),
+  btn:    new THREE.MeshPhysicalMaterial({color:0x141516,roughness:.38,clearcoat:.4,clearcoatRoughness:.35}),
+  dark:   new THREE.MeshStandardMaterial({color:0x050505,roughness:.7}),
+  metal:  new THREE.MeshStandardMaterial({color:0x2b2c2e,roughness:.3,metalness:.9}),
+  screen: new THREE.MeshPhysicalMaterial({color:0x020203,roughness:.06,metalness:0,clearcoat:1,clearcoatRoughness:.03,emissive:0x0b0d10,emissiveIntensity:1}),
+};
+
+const camera3d = new THREE.Group(); scene.add(camera3d);
+const BZ = 1.95;   // płaszczyzna tylnej ścianki
+const add=(geo,mat,x=0,y=0,z=0,parent=camera3d)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m;};
+
+/* korpus: sylwetka z garbem wizjera, wyciągnięta w głąb */
+{
+  const s=new THREE.Shape();
+  s.moveTo(-6.4,-4.5);
+  s.lineTo(6.2,-4.5);
+  s.quadraticCurveTo(7,-4.5,7,-3.7);
+  s.lineTo(7,2.9);
+  s.quadraticCurveTo(7,3.75,6.1,3.8);
+  s.lineTo(1.6,3.85);
+  s.quadraticCurveTo(0.9,3.9,0.75,4.6);
+  s.lineTo(0.45,5.4);
+  s.quadraticCurveTo(0.3,5.8,-0.2,5.8);
+  s.lineTo(-3.9,5.8);
+  s.quadraticCurveTo(-4.4,5.8,-4.55,5.35);
+  s.lineTo(-4.85,4.4);
+  s.quadraticCurveTo(-5.05,3.85,-5.7,3.85);
+  s.lineTo(-6.3,3.85);
+  s.quadraticCurveTo(-7,3.85,-7,3.1);
+  s.lineTo(-7,-3.8);
+  s.quadraticCurveTo(-7,-4.5,-6.4,-4.5);
+  const g=new THREE.ExtrudeGeometry(s,{depth:3.2,bevelEnabled:true,bevelThickness:.35,bevelSize:.35,bevelSegments:6,curveSegments:24});
+  g.translate(0,0,-1.6);
+  add(g,M.body);
+}
+/* grip (przód, prawa strona) */
+add(new RoundedBoxGeometry(3.2,8.6,3.6,6,1.3),M.rubber,5.55,-0.45,-3.4);
+/* gumowy podkładek kciuka z tyłu */
+add(new RoundedBoxGeometry(2.3,3.6,.22,4,.1),M.rubber,5.55,0.0,BZ-.02);
+/* bagnet z przodu */
+{
+  const ring=add(new THREE.TorusGeometry(2.75,.28,16,64),M.metal,-1.1,-0.35,-1.95);
+  add(new THREE.CircleGeometry(2.6,48),M.dark,-1.1,-0.35,-1.97).rotation.y=Math.PI;
+}
+
+/* moduł LCD (odchylany ekran) */
+const SCR={x:-2.75,y:-1.45,w:6.9,h:4.75};
+add(new RoundedBoxGeometry(7.6,5.5,.55,4,.18),M.body,SCR.x,SCR.y,BZ+.22);
+add(new RoundedBoxGeometry(.6,2.2,.5,3,.18),M.body,-6.85,-1.4,BZ+.2);  // zawias
+const screen=add(new THREE.PlaneGeometry(SCR.w,SCR.h),M.screen,SCR.x,SCR.y,BZ+.505);
+/* subtelna ramka ekranu */
+{
+  const fr=new THREE.Shape();fr.moveTo(-SCR.w/2-.12,-SCR.h/2-.12);fr.lineTo(SCR.w/2+.12,-SCR.h/2-.12);fr.lineTo(SCR.w/2+.12,SCR.h/2+.12);fr.lineTo(-SCR.w/2-.12,SCR.h/2+.12);
+  const h=new THREE.Path();h.moveTo(-SCR.w/2,-SCR.h/2);h.lineTo(-SCR.w/2,SCR.h/2);h.lineTo(SCR.w/2,SCR.h/2);h.lineTo(SCR.w/2,-SCR.h/2);fr.holes.push(h);
+  add(new THREE.ShapeGeometry(fr),new THREE.MeshStandardMaterial({color:0x08090a,roughness:.5}),SCR.x,SCR.y,BZ+.5);
+}
+
+/* muszla oczna wizjera */
+{
+  add(new RoundedBoxGeometry(3.7,3.1,1.5,6,.55),M.rubber,-2.05,3.95,BZ+.55);
+  add(new RoundedBoxGeometry(2.5,1.9,.3,4,.25),M.dark,-2.05,4.15,BZ+1.2);
+  // odblaski soczewki okularu
+  const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(190,150,200,.55)');r.addColorStop(.45,'rgba(120,70,150,.25)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+  const gm=new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+  add(new THREE.PlaneGeometry(.95,.95),gm,-2.42,4.18,BZ+1.36);
+  add(new THREE.PlaneGeometry(.95,.95),gm,-1.68,4.18,BZ+1.36);
+  add(new RoundedBoxGeometry(.9,.35,.15,2,.06),M.dark,-2.05,2.62,BZ+.35); // czujnik oka
+}
+
+/* przyciski: cylinder z etykietą na czole */
+function button(x,y,r,tex,h=.32,z=BZ){
+  const g=new THREE.CylinderGeometry(r,r*1.04,h,40);g.rotateX(Math.PI/2);
+  const top=new THREE.MeshPhysicalMaterial({color:0xffffff,map:tex,roughness:.4,clearcoat:.4,clearcoatRoughness:.35});
+  const m=new THREE.Mesh(g,[M.btn,top,M.btn]);m.position.set(x,y,z+h/2);camera3d.add(m);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(r+.05,.05,8,40),M.dark);ring.position.set(x,y,z+.02);camera3d.add(ring);
+  return m;
+}
+const T=(t,o)=>labelTex(t,o);
+button(-5.95,2.6,.5,T('RATE',{font:'bold 30px Arial'}));
+button(-4.65,2.6,.5,T('MENU',{font:'bold 28px Arial'}));
+button(3.35,2.75,.42,T('AF-ON',{font:'bold 26px Arial'}));
+button(4.85,2.85,.38,T('✱',{font:'bold 44px Arial'}));
+button(5.95,2.85,.38,T('▭',{font:'bold 40px Arial'}));
+button(2.3,1.05,.46,T('',{icon:'zoom'}));
+button(2.3,-0.35,.46,T('INFO',{font:'bold 30px Arial'}));
+button(3.7,-0.35,.46,T('Q',{font:'bold 40px Arial',box:true}));
+button(2.3,-3.95,.4,T('',{icon:'play'}));
+button(3.6,-3.95,.4,T('',{icon:'trash'}));
+/* joystick */
+{
+  const j=new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.45,32).rotateX(Math.PI/2),M.rubber);j.position.set(2.05,2.7,BZ+.22);camera3d.add(j);
+}
+/* pokrętło szybkiej nastawy z radełkiem + SET */
+function knurlRing(x,y,z,r,h,n,axis='z'){
+  const grp=new THREE.Group();grp.position.set(x,y,z);camera3d.add(grp);
+  const core=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,64),M.btn);grp.add(core);
+  const tooth=new THREE.BoxGeometry(.07,h*.92,.12);
+  const inst=new THREE.InstancedMesh(tooth,M.btn,n);const o=new THREE.Object3D();
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;o.position.set(Math.cos(a)*r,0,Math.sin(a)*r);o.rotation.y=-a;o.updateMatrix();inst.setMatrixAt(i,o.matrix);}
+  grp.add(inst);
+  if(axis==='z')grp.rotation.x=Math.PI/2;
+  return grp;
+}
+knurlRing(3.05,-2.15,BZ+.2,1.3,.4,72);
+add(new THREE.CylinderGeometry(1.0,1.0,.42,48).rotateX(Math.PI/2),M.dark,3.05,-2.15,BZ+.22);
+button(3.05,-2.15,.58,T('SET',{font:'bold 34px Arial'}),.36,BZ+.1);
+/* pokrętła górne */
+knurlRing(2.9,4.25,-0.2,1.05,.62,60,'y');
+knurlRing(5.2,4.15,0.4,.95,.55,56,'y');
+add(new THREE.CylinderGeometry(.75,.75,.5,40),M.btn,-5.9,4.15,0.2);
+/* stopka */
+add(new THREE.BoxGeometry(2.0,.22,1.9),M.metal,-2.05,6.25,0.2);
+add(new THREE.BoxGeometry(2.4,.12,2.1),M.dark,-2.05,6.08,0.2);
+/* ucho paska */
+add(new RoundedBoxGeometry(.4,.9,.5,2,.15),M.body,7.2,3.0,0);
+add(new RoundedBoxGeometry(.4,.9,.5,2,.15),M.body,-7.2,3.0,0);
+
+camera3d.position.set(0.0,-0.35,0);
+
+/* --- światło: klucz z góry-lewej, kontra z prawej, krawędź od tyłu --- */
+scene.add(new THREE.HemisphereLight(0x202428,0x000000,.35));
+const key=new THREE.DirectionalLight(0xe8ecf2,2.2);key.position.set(-9,11,14);scene.add(key);
+const rim=new THREE.DirectionalLight(0x9fb2c6,2.4);rim.position.set(12,5,-8);scene.add(rim);
+const top=new THREE.DirectionalLight(0xffffff,.9);top.position.set(2,14,2);scene.add(top);
+const sweep=new THREE.PointLight(0xdfe6ee,14,40,2);scene.add(sweep);
+
+/* --- kadr: stały widok ¾ od tyłu --- */
+const HOME={pos:new THREE.Vector3(9.2,6.2,31),look:new THREE.Vector3(-0.4,0.2,0)};
+function frameHome(){
+  const a=innerWidth/innerHeight;
+  const k=a<1?1.55/a*0.9:1;      // pion: odsuń kamerę
+  cam.position.copy(HOME.pos).sub(HOME.look).multiplyScalar(Math.max(1,k)).add(HOME.look);
+  cam.lookAt(HOME.look);
+}
+frameHome();
+
+/* --- intro: wyłonienie z ciemności --- */
+const t0=performance.now();
+let mode='intro';    // intro | idle | diving | inside | surfacing
+const veil=document.getElementById('veil'),hint=document.getElementById('hint');
+requestAnimationFrame(()=>veil.style.opacity=0);
+setTimeout(()=>hint.classList.add('on'),1800);
+
+/* --- wejście w ekran --- */
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const easeIn=t=>t*t*t*t;
+const screenW=new THREE.Vector3();
+let dive=null;
+function screenTarget(){
+  screen.getWorldPosition(screenW);
+  return {pos:screenW.clone().add(new THREE.Vector3(0,0,0.35)),look:screenW.clone()};
+}
+function startDive(){
+  if(mode!=='idle'&&mode!=='intro')return;
+  mode='diving';hint.classList.remove('on');
+  const tgt=screenTarget();
+  // punkt pośredni: na wprost ekranu, by ruch nie był po skosie przez korpus
+  const mid=screenW.clone().add(new THREE.Vector3(0,0,14));
+  dive={t:performance.now(),dur:2300,from:cam.position.clone(),fromLook:HOME.look.clone(),mid,to:tgt.pos,look:tgt.look,fov0:cam.fov};
+}
+function bez(a,b,c,t){const u=1-t;return a.clone().multiplyScalar(u*u).add(b.clone().multiplyScalar(2*u*t)).add(c.clone().multiplyScalar(t*t));}
+renderer.domElement.addEventListener('click',startDive);
+addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&(mode==='idle'||mode==='intro'))startDive();});
+
+function surface(){
+  if(mode!=='inside')return;
+  stopShow();closeAll();
+  ui.classList.remove('on');stage.style.visibility='visible';
+  mode='surfacing';
+  const tgt=screenTarget();
+  dive={t:performance.now()+300,dur:1900,from:tgt.pos,fromLook:tgt.look,mid:screenW.clone().add(new THREE.Vector3(0,0,14)),to:HOME.pos.clone(),look:HOME.look.clone(),fov0:cam.fov,rev:true};
+  frameHome();const homePos=cam.position.clone();dive.to=homePos;
+  cam.position.copy(tgt.pos);cam.lookAt(tgt.look);
+}
+
+/* --- pętla --- */
+const lookTmp=new THREE.Vector3();
+function loop(now){
+  const t=(now-t0)/1000;
+  // ekspozycja intro
+  if(mode==='intro'||t<2.6) renderer.toneMappingExposure=Math.min(1.05,ease(Math.min(1,t/2.6))*1.05);
+  if(mode==='intro'&&t>2.6)mode='idle';
+  // jedyny ruch w spoczynku: powolny przelot światła po korpusie (model stoi)
+  sweep.position.set(Math.sin(t*.23)*10,3+Math.sin(t*.31)*3,9+Math.cos(t*.23)*3);
+  M.screen.emissiveIntensity=1+Math.sin(t*1.1)*.25;
+
+  if(dive){
+    let p=Math.max(0,Math.min(1,(now-dive.t)/dive.dur));
+    const e=dive.rev?ease(p):ease(p);
+    const pos=bez(dive.from,dive.mid,dive.to,e);
+    lookTmp.copy(dive.fromLook).lerp(dive.look,dive.rev?e:Math.min(1,e*1.6));
+    cam.position.copy(pos);cam.lookAt(lookTmp);
+    if(!dive.rev){
+      M.screen.emissiveIntensity=1-p;   // ekran gaśnie do czerni
+      if(p>.78){veil.style.transition='opacity .5s ease';veil.style.opacity=Math.min(1,(p-.78)/.22);}
+      if(p>=1){dive=null;enterInside();}
+    }else{
+      veil.style.opacity=Math.max(0,1-p*2.2);
+      if(p>=1){dive=null;mode='idle';veil.style.opacity=0;hint.classList.add('on');}
+    }
+  }
+  if(mode!=='inside')renderer.render(scene,cam);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(mode==='idle'||mode==='intro')frameHome();});
+
+/* =========================================================
+   2. WNĘTRZE EKRANU — galeria sterowana panelem aparatu
+   ========================================================= */
+const ui=document.getElementById('ui');
+const $=id=>document.getElementById(id);
+const fA=$('fA'),fB=$('fB');let front=fA,back=fB;
+let photos=[],cur=0,info=1,zoom=0,zoomLvl=2.5,indexOn=false,qOn=false,sheetOn=false,showTimer=null,qSel=0,idxSel=0;
+
+async function loadPhotos(){
+  try{
+    const r=await fetch('photos/meta.json');if(!r.ok)throw 0;
+    const meta=await r.json();
+    photos=meta.map(m=>({src:'photos/'+m.file,thumb:'photos/t/'+m.file,w:m.w,h:m.h,date:fmtDate(m.alt)}));
+  }catch(_){
+    // brak zdjęć — ciemne kadry zastępcze
+    photos=Array.from({length:12},(_,i)=>{const c=document.createElement('canvas');c.width=1200;c.height=i%3?1500:800;const g=c.getContext('2d');
+      const gr=g.createRadialGradient(c.width*.4,c.height*.35,10,c.width*.5,c.height*.5,c.width);gr.addColorStop(0,`hsl(${i*29},18%,${14+i%4*3}%)`);gr.addColorStop(1,'#030303');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
+      const u=c.toDataURL('image/jpeg',.8);return{src:u,thumb:u,w:c.width,h:c.height,date:'—'};});
+  }
+}
+function fmtDate(alt=''){
+  const m=alt.match(/on (\w+) (\d+), (\d{4})/);if(!m)return'—';
+  const mo=['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf(m[1])+1;
+  return `${String(m[2]).padStart(2,'0')}.${String(mo).padStart(2,'0')}.${m[3]}`;
+}
+const pad3=n=>String(n).padStart(3,'0');
+
+function show(i,instant=false){
+  const n=photos.length;cur=(i%n+n)%n;const p=photos[cur];
+  const img=back.querySelector('img');
+  img.onload=()=>{
+    back.style.transition=instant?'none':'';front.style.transition=instant?'none':'';
+    back.style.opacity=1;front.style.opacity=0;[front,back]=[back,front];
+    resetZoom();drawHist(img);
+    $('dims').textContent=`${img.naturalWidth}×${img.naturalHeight}`;
+  };
+  img.src=p.src;
+  $('cnt').textContent=`${pad3(cur+1)}/${pad3(n)}`;
+  $('date').textContent=p.date;
+  // dociągnij sąsiadów
+  [1,-1,2].forEach(d=>{const q=photos[(cur+d+n)%n];if(q){const im=new Image();im.src=q.src;}});
+}
+
+/* histogram luminancji — jak w odtwarzaniu aparatu */
+const hc=$('hist').getContext('2d');
+function drawHist(img){
+  try{
+    const c=document.createElement('canvas');const s=Math.min(1,160/Math.max(img.naturalWidth,img.naturalHeight));
+    c.width=Math.max(1,img.naturalWidth*s|0);c.height=Math.max(1,img.naturalHeight*s|0);
+    const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height).data;
+    const b=new Array(64).fill(0);for(let i=0;i<d.length;i+=4){b[((d[i]*.2126+d[i+1]*.7152+d[i+2]*.0722)/4)|0]++;}
+    const mx=Math.max(...b);hc.clearRect(0,0,300,128);
+    hc.strokeStyle='#1c1d1f';hc.lineWidth=2;hc.strokeRect(1,1,298,126);
+    [75,150,225].forEach(x=>{hc.beginPath();hc.moveTo(x,2);hc.lineTo(x,126);hc.stroke();});
+    hc.fillStyle='#6d737a';b.forEach((v,i)=>{const h=v/mx*118;hc.fillRect(i*300/64,126-h,300/64+.5,h);});
+  }catch(_){hc.clearRect(0,0,300,128);}
+}
+
+function enterInside(){
+  mode='inside';stage.style.visibility='hidden';
+  ui.classList.add('on');
+  veil.style.transition='opacity .9s ease';veil.style.opacity=0;
+  if(!photos.length)return;
+  show(cur,true);
+}
+
+/* --- pokrętło --- */
+const dial=$('dial');let dialAng=0,acc=0,drag=null;
+const STEP=24; // stopni na jeden „klik”
+let actx=null;
+function tick(){
+  try{actx=actx||new AudioContext();const t=actx.currentTime;const b=actx.createBuffer(1,600,actx.sampleRate);const d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6);
+    const s=actx.createBufferSource();s.buffer=b;const f=actx.createBiquadFilter();f.type='highpass';f.frequency.value=2400;const v=actx.createGain();v.gain.value=.18;
+    s.connect(f).connect(v).connect(actx.destination);s.start(t);}catch(_){}
+}
+function setDial(a){dialAng=a;dial.style.transform=`rotate(${a}deg)`;}
+function step(dir){
+  tick();
+  if(qOn){qSel=(qSel+dir+Q.length)%Q.length;renderQ();return;}
+  if(sheetOn)return;
+  if(zoom){zoomLvl=Math.max(1.5,Math.min(6,zoomLvl+dir*.5));applyZoom();return;}
+  if(indexOn){idxSel=(idxSel+dir+photos.length)%photos.length;renderIndex();return;}
+  stopShow();show(cur+dir);
+}
+function rotateBy(deg){
+  setDial(dialAng+deg);acc+=deg;
+  while(Math.abs(acc)>=STEP){const d=Math.sign(acc);acc-=d*STEP;step(d);}
+}
+const angOf=e=>{const r=dial.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;};
+dial.addEventListener('pointerdown',e=>{drag=angOf(e);dial.setPointerCapture(e.pointerId);});
+dial.addEventListener('pointermove',e=>{if(drag===null)return;const a=angOf(e);let d=a-drag;if(d>180)d-=360;if(d<-180)d+=360;drag=a;rotateBy(d);});
+dial.addEventListener('pointerup',()=>drag=null);dial.addEventListener('pointercancel',()=>drag=null);
+let wheelAcc=0;
+$('view').addEventListener('wheel',e=>{if(!ui.classList.contains('on'))return;e.preventDefault();wheelAcc+=e.deltaY;if(Math.abs(wheelAcc)>60){const d=Math.sign(wheelAcc);wheelAcc=0;setDial(dialAng+d*STEP);step(d);}},{passive:false});
+dial.addEventListener('wheel',e=>{e.preventDefault();rotateBy(Math.sign(e.deltaY)*STEP);},{passive:false});
+
+/* --- lupa --- */
+function applyZoom(){front.querySelector('img').style.transform=zoom?`scale(${zoomLvl})`:'';}
+function resetZoom(){zoom=0;$('bZoom').classList.remove('on');[fA,fB].forEach(f=>{f.classList.remove('zoom');f.querySelector('img').style.transform='';});}
+$('bZoom').onclick=()=>{if(indexOn||qOn)return;zoom=!zoom;$('bZoom').classList.toggle('on',!!zoom);front.classList.toggle('zoom',!!zoom);applyZoom();};
+$('view').addEventListener('pointermove',e=>{if(!zoom)return;const img=front.querySelector('img');const r=img.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+  if(x<0||x>100||y<0||y>100)return;img.style.transformOrigin=`${x}% ${y}%`;});
+
+/* --- INFO --- */
+$('bInfo').onclick=()=>{info=(info+1)%3;ui.dataset.info=info;};
+
+/* --- SET: indeks / wybór --- */
+const idx=$('index');
+function renderIndex(){
+  const per=12,page=Math.floor(idxSel/per);idx.innerHTML='';
+  for(let i=page*per;i<Math.min(photos.length,page*per+per);i++){
+    const d=document.createElement('div');d.style.backgroundImage=`url("${photos[i].thumb}"),url("${photos[i].src}")`;
+    if(i===idxSel)d.className='sel';d.onclick=()=>{idxSel=i;toggleIndex();};idx.appendChild(d);
+  }
+  $('cnt').textContent=`${pad3(idxSel+1)}/${pad3(photos.length)}`;
+}
+function toggleIndex(){
+  if(qOn){pickQ();return;}
+  if(sheetOn){closeSheet();return;}
+  stopShow();resetZoom();
+  indexOn=!indexOn;
+  if(indexOn){idxSel=cur;renderIndex();}else{show(idxSel);}
+  idx.classList.toggle('on',indexOn);[fA,fB].forEach(f=>f.style.visibility=indexOn?'hidden':'');
+}
+$('bSet').onclick=toggleIndex;
+
+/* --- Q: szybkie menu --- */
+const Q=[
+  {t:'Indeks zdjęć',k:'SET',fn:()=>{closeQ();if(!indexOn)toggleIndex();}},
+  {t:'O Alanie',k:'',fn:()=>openSheet('O ALANIE','Alan — fotograf i artysta z Wrocławia. Niskie, ciągłe światło, zero retuszu. Kadry, które zostają w głowie dłużej niż w telefonie.')},
+  {t:'Kontakt',k:'',fn:()=>openSheet('KONTAKT','Sesje, współprace, wystawy:<br><a href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">instagram.com/wwwwalan</a>')},
+  {t:'Instagram',k:'↗',fn:()=>{closeQ();open('https://www.instagram.com/wwwwalan/','_blank','noopener');}},
+  {t:'Wyjdź z aparatu',k:'ESC',fn:()=>{closeQ();surface();}},
+];
+const qm=$('qmenu');
+function renderQ(){qm.querySelectorAll('button').forEach(b=>b.remove());Q.forEach((q,i)=>{const b=document.createElement('button');b.innerHTML=`${q.t}<span>${q.k}</span>`;if(i===qSel)b.className='sel';b.onclick=()=>{qSel=i;pickQ();};b.onmouseenter=()=>{qSel=i;renderQ();};qm.appendChild(b);});}
+function openQ(){stopShow();resetZoom();qOn=true;qSel=0;renderQ();qm.classList.add('on');$('bQ').classList.add('on');}
+function closeQ(){qOn=false;qm.classList.remove('on');$('bQ').classList.remove('on');}
+function pickQ(){Q[qSel].fn();}
+$('bQ').onclick=()=>{if(sheetOn)closeSheet();qOn?closeQ():openQ();};
+const sh=$('sheet');
+function openSheet(h,body){closeQ();sheetOn=true;sh.innerHTML=`<h2>${h}</h2><p>${body}</p>`;sh.classList.add('on');}
+function closeSheet(){sheetOn=false;sh.classList.remove('on');}
+function closeAll(){closeQ();closeSheet();if(indexOn)toggleIndex();resetZoom();}
+
+/* --- ▶ pokaz slajdów --- */
+function stopShow(){if(showTimer){clearInterval(showTimer);showTimer=null;$('bPlay').classList.remove('on');}}
+$('bPlay').onclick=()=>{
+  if(showTimer){stopShow();return;}
+  closeAll();$('bPlay').classList.add('on');
+  showTimer=setInterval(()=>{setDial(dialAng+STEP);show(cur+1);},3600);
+};
+
+/* --- klawiatura --- */
+const press=id=>{const b=$(id);b.classList.add('press');setTimeout(()=>b.classList.remove('press'),120);b.click();};
+addEventListener('keydown',e=>{
+  if(mode!=='inside')return;
+  switch(e.key){
+    case'ArrowRight':case'ArrowDown':e.preventDefault();setDial(dialAng+STEP);step(1);break;
+    case'ArrowLeft':case'ArrowUp':e.preventDefault();setDial(dialAng-STEP);step(-1);break;
+    case'Enter':case' ':e.preventDefault();press('bSet');break;
+    case'i':case'I':press('bInfo');break;
+    case'q':case'Q':press('bQ');break;
+    case'z':case'Z':case'+':press('bZoom');break;
+    case'p':case'P':press('bPlay');break;
+    case'Escape':
+      if(qOn)closeQ();else if(sheetOn)closeSheet();else if(zoom)resetZoom();else if(indexOn)toggleIndex();else surface();
+      break;
+  }
+});
+$('exit').onclick=surface;
+
+/* znaczniki pozycji wokół pokrętła */
+(()=>{const w=$('dialWrap');for(let i=0;i<4;i++){const t=document.createElement('span');t.className='tick';const a=i*90-90;t.style.transform=`rotate(${a}deg) translate(98px)`;w.appendChild(t);}})();
+
+loadPhotos();
+</script>
+</body>
+</html>
