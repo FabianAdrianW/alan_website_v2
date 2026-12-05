@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .L{position:absolute;inset:0;will-change:transform}
 .L img,.L video{display:block;width:100%;height:100%;object-fit:cover}
 #scr{position:absolute;left:59.20%;top:27.08%;width:7.38%;height:7.57%;cursor:pointer;border-radius:2px;overflow:hidden;outline:0}
-#lcdHi{position:absolute;left:59.20%;top:27.08%;width:7.38%;height:7.57%;border-radius:3px;background:url(photos/001_DFlBwdFMvqQ.jpg) center/cover no-repeat;filter:brightness(.55);opacity:0}
+#lcdHi{position:absolute;left:59.20%;top:27.08%;width:7.38%;height:7.57%;border-radius:3px;background:#000 url(photos/001_DFlBwdFMvqQ.jpg) center/contain no-repeat;filter:brightness(.55);opacity:0}
 #scr::before{content:"";position:absolute;inset:0;border-radius:3px;background:radial-gradient(80% 85% at 50% 50%,rgba(170,195,230,.17),rgba(170,195,230,.05) 70%,rgba(170,195,230,0));box-shadow:0 0 18px 2px rgba(170,195,230,.06);animation:breathe 4.2s ease-in-out infinite;transition:opacity .4s}
 #scr::after{content:"";position:absolute;inset:-60% -120%;background:linear-gradient(115deg,transparent 44%,rgba(235,242,255,.16) 49.5%,rgba(235,242,255,.04) 52%,transparent 57%);animation:glint 10s cubic-bezier(.5,0,.3,1) infinite;mix-blend-mode:screen}
 #scr:hover::before,#scr:focus-visible::before{animation:none;opacity:1;background:radial-gradient(75% 75% at 50% 50%,rgba(235,240,250,.3),rgba(235,240,250,.04) 80%)}
@@ -206,16 +206,27 @@ let dv=0,dvAnim=null;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function frame(now){
   if(dvAnim){const p=Math.min(1,(now-dvAnim.t)/dvAnim.dur);dv=dvAnim.from+(dvAnim.to-dvAnim.from)*ease(p);if(p>=1){const cb=dvAnim.done;dvAnim=null;cb&&cb();}}
-  const sw=SC.w*k,sh=SC.h*k;
-  const Sf=Math.max(innerWidth/sw,innerHeight/sh)*1.12; // skala, przy której ekran wypełnia okno
-  const S=1+(Sf-1)*Math.pow(dv,2.2);
-  // przesunięcie: punkt ekranu jedzie do środka okna
+  // cel: zdjęcie na ekranie LCD ląduje dokładnie tam i w tej wielkości, w jakiej pokaże je galeria
+  const T=diveTarget();
+  const S=1+(T.S-1)*Math.pow(dv,2.2);
   const cx=ox+(SC.x+SC.w/2)*k,cy=oy+(SC.y+SC.h/2)*k;
-  const mx=(innerWidth/2-cx)*ease(dv),my=(innerHeight/2-cy)*ease(dv);
+  const mx=(T.x-cx)*ease(dv),my=(T.y-cy)*ease(dv);
   Lbg.style.transform=Lscr.style.transform=`translate(${mx}px,${my}px) scale(${S})`;
-  lcdHi.style.opacity=Math.min(1,Math.max(0,(dv-.3)/.35));
+  lcdHi.style.opacity=Math.min(1,Math.max(0,(dv-.25)/.3));
+  lcdHi.style.filter=`brightness(${.55+.45*Math.pow(dv,3)})`;
   requestAnimationFrame(frame);
 }
+let tgtCache=null;
+function diveTarget(){
+  if(tgtCache)return tgtCache;
+  const fr=document.getElementById('fA').getBoundingClientRect();   // obszar zdjęcia w galerii
+  const ph=(typeof photos!=='undefined'&&photos.length)?photos[cur]:null;
+  const a=ph&&ph.w?ph.w/ph.h:.8;
+  const gw=Math.min(fr.width,fr.height*a,ph&&ph.w?ph.w:1e9);                            // szerokość zdjęcia w galerii
+  const lw=SC.w*k,lh=SC.h*k,pw=Math.min(lw,lh*a);                     // szerokość zdjęcia na LCD
+  return tgtCache={S:gw/pw,x:fr.left+fr.width/2,y:fr.top+fr.height/2};
+}
+addEventListener('resize',()=>tgtCache=null);
 requestAnimationFrame(frame);
 requestAnimationFrame(()=>{veil.style.opacity=0;mode='idle';});
 
@@ -223,9 +234,9 @@ let afterEnter=null;
 function startDive(after){
   if(mode!=='idle')return;
   afterEnter=typeof after==='function'?after:null;
-  mode='diving';stage.classList.add('diving');
+  mode='diving';stage.classList.add('diving');tgtCache=null;
+  if(photos.length)lcdHi.style.backgroundImage=`url("${photos[cur].src}")`;
   dvAnim={t:performance.now(),dur:2600,from:0,to:1,done:()=>enterInside()};
-  setTimeout(()=>{veil.style.transition='opacity .55s ease';veil.style.opacity=1;},2050);
 }
 scr.addEventListener('click',()=>startDive());
 document.getElementById('menu').addEventListener('click',e=>{
@@ -239,8 +250,9 @@ function surface(){
   if(mode!=='inside')return;
   stopShow();closeAll();
   ui.classList.remove('on');stage.style.visibility='visible';
-  mode='surfacing';veil.style.transition='opacity .7s ease';veil.style.opacity=0;
-  dvAnim={t:performance.now()+150,dur:2000,from:1,to:0,done:()=>{mode='idle';stage.classList.remove('diving');}};
+  mode='surfacing';tgtCache=null;
+  if(photos.length)lcdHi.style.backgroundImage=`url("${photos[cur].src}")`;
+  dvAnim={t:performance.now()+500,dur:2000,from:1,to:0,done:()=>{mode='idle';stage.classList.remove('diving');}};
 }
 
 /* =========================================================
@@ -303,9 +315,9 @@ function drawHist(img){
 }
 
 function enterInside(){
-  mode='inside';stage.style.visibility='hidden';
+  mode='inside';
   ui.classList.add('on');
-  veil.style.transition='opacity .9s ease';veil.style.opacity=0;
+  setTimeout(()=>{if(mode==='inside')stage.style.visibility='hidden';},800);
   if(photos.length)show(cur,true);
   if(afterEnter){const f=afterEnter;afterEnter=null;setTimeout(f,450);}
 }
