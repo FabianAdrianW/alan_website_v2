@@ -18,13 +18,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- SCENA 3D ---------- */
 #bg{position:fixed;inset:0;overflow:hidden;background:#000;transition:opacity 1.1s ease}
-#bg img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:60%;object-fit:cover;object-position:50% 22%;filter:brightness(1.12) contrast(1.08);
-  -webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 97%);mask-image:linear-gradient(90deg,#000 45%,transparent 97%)}
-#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 80% at 68% 50%,rgba(0,0,0,0) 35%,rgba(0,0,0,.4) 78%,rgba(0,0,0,.85) 100%)}
+#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 50%}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(110% 95% at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
 #stage{position:fixed;inset:0}
 #stage canvas{display:block;width:100%;height:100%}
 #stage canvas.hot{cursor:pointer}
-@media (max-aspect-ratio:6/5){#bg img{max-width:none;width:100%;object-position:30% 20%;filter:brightness(.42);-webkit-mask-image:none;mask-image:none}}
+@media (max-aspect-ratio:6/5){#bg img{object-position:40% 50%}}
 #hint{position:fixed;left:50%;bottom:6.5vh;transform:translateX(-50%);letter-spacing:.32em;text-transform:uppercase;font-size:11px;color:var(--ink-dim);opacity:0;transition:opacity 1.2s ease;pointer-events:none;white-space:nowrap}
 #hint.on{opacity:1}
 @media (min-aspect-ratio:6/5){#hint{left:63%}}
@@ -128,7 +127,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </head>
 <body>
 
-<div id="bg"><img src="photos/002_Cvx4EUmMLyB.jpg" alt=""></div>
+<div id="bg"><img src="studio.jpg" alt=""></div>
 <div id="stage"></div>
 <div id="veil"></div>
 
@@ -343,26 +342,46 @@ add(new THREE.BoxGeometry(2.4,.12,2.1),M.dark,-2.05,6.08,0.2);
 add(new RoundedBoxGeometry(.4,.9,.5,2,.15),M.body,7.2,3.0,0);
 add(new RoundedBoxGeometry(.4,.9,.5,2,.15),M.body,-7.2,3.0,0);
 
-camera3d.position.set(0.0,-0.35,0);
+camera3d.position.set(0,0,0);
+/* statyw: głowica, kolumna, trzy nogi uciekające poza dół kadru */
+const rig=new THREE.Group();scene.add(rig);rig.add(camera3d);
+{
+  const carbon=new THREE.MeshStandardMaterial({color:0x0c0c0d,roughness:.45,metalness:.3});
+  const steel=new THREE.MeshStandardMaterial({color:0x3a3b3e,roughness:.28,metalness:.95});
+  const put=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);rig.add(o);return o;};
+  put(new THREE.BoxGeometry(4.2,.45,3.2),steel,-1.1,-4.95,-.3);            // płytka szybkozłączki
+  put(new THREE.CylinderGeometry(1.1,1.25,.8,40),carbon,-1.1,-5.55,-.3);
+  put(new THREE.SphereGeometry(.95,32,20),steel,-1.1,-6.4,-.3);           // głowica kulowa
+  put(new THREE.CylinderGeometry(.55,.55,3.2,24),carbon,-1.1,-8.6,-.3);
+  put(new THREE.CylinderGeometry(1.6,1.8,1.1,6),carbon,-1.1,-10.4,-.3);    // pająk
+  const T=new THREE.Vector3(-1.1,-10.4,-.3);
+  [[0.0,1],[2.1,1],[4.2,1]].forEach(([a])=>{
+    const B=new THREE.Vector3(-1.1+Math.sin(a+.5)*21,-46,-.3+Math.cos(a+.5)*21);
+    const d=B.clone().sub(T),L=d.length();
+    const leg=put(new THREE.CylinderGeometry(.55,.38,L,16),carbon,0,0,0);
+    leg.position.copy(T).addScaledVector(d,.5);
+    leg.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());
+    [.22,.5].forEach(f=>{const r=put(new THREE.CylinderGeometry(.55,.55,.9,16),steel,0,0,0);r.position.copy(T).addScaledVector(d,f);r.quaternion.copy(leg.quaternion);});
+  });
+}
+/* aparat patrzy obiektywem w stronę wydruku z Alanem (lewo, w głąb) */
+rig.rotation.y=.42;rig.position.set(6.2,0.6,0);
 
 /* --- światło: klucz z góry-lewej, kontra z prawej, krawędź od tyłu --- */
-scene.add(new THREE.HemisphereLight(0x202428,0x000000,.35));
-const key=new THREE.DirectionalLight(0xe8ecf2,2.2);key.position.set(-9,11,14);scene.add(key);
-const rim=new THREE.DirectionalLight(0x9fb2c6,2.4);rim.position.set(12,5,-8);scene.add(rim);
-const top=new THREE.DirectionalLight(0xffffff,.9);top.position.set(2,14,2);scene.add(top);
+scene.add(new THREE.HemisphereLight(0x2c3036,0x0a0a0a,.6));
+const key=new THREE.DirectionalLight(0xeef2f8,2.6);key.position.set(-14,9,6);scene.add(key);      // softbox paskowy, lewo
+const rim=new THREE.DirectionalLight(0xc9d6e6,3.2);rim.position.set(-10,5,-12);scene.add(rim);    // kontra z tego samego okna
+const top=new THREE.DirectionalLight(0xffffff,.5);top.position.set(2,14,2);scene.add(top);
+const bounce=new THREE.DirectionalLight(0x8a8f96,.35);bounce.position.set(12,-2,8);scene.add(bounce); // odbicie od tła
 const sweep=new THREE.PointLight(0xdfe6ee,14,40,2);scene.add(sweep);
 
-/* --- kadr: stały widok ¾ od tyłu --- */
-const HOME0={pos:new THREE.Vector3(9.2,6.2,31),look:new THREE.Vector3(-0.4,0.2,0)};
-const HOME={pos:HOME0.pos.clone(),look:HOME0.look.clone()};
+/* --- kadr: kamera na wprost, na wysokości stołu — jak zdjęcie studia --- */
+const HOME={pos:new THREE.Vector3(),look:new THREE.Vector3(0,0.4,0)};
 function frameHome(){
   const a=innerWidth/innerHeight;
-  // szeroki ekran: aparat w prawej części kadru, Alan po lewej patrzy na niego
-  const off=new THREE.Vector3(a>1.2?-5.2:0,0,0);
-  HOME.pos.copy(HOME0.pos).add(off);HOME.look.copy(HOME0.look).add(off);
-  const k=a<1?1.55/a*1.15:(a>1.2?1.5:1.3);      // pion: odsuń kamerę
-  cam.position.copy(HOME.pos).sub(HOME.look).multiplyScalar(Math.max(1,k)).add(HOME.look);
-  cam.lookAt(HOME.look);
+  const k=a<1.25?Math.min(2.1,1.25/a):1;          // wąskie ekrany: odsuń
+  HOME.pos.set(0,0.4,70*k);
+  cam.position.copy(HOME.pos);cam.lookAt(HOME.look);
 }
 frameHome();
 
@@ -378,16 +397,18 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const easeIn=t=>t*t*t*t;
 const screenW=new THREE.Vector3();
 let dive=null;
+const screenN=new THREE.Vector3();
 function screenTarget(){
   screen.getWorldPosition(screenW);
-  return {pos:screenW.clone().add(new THREE.Vector3(0,0,0.35)),look:screenW.clone()};
+  screenN.set(0,0,1).applyQuaternion(screen.getWorldQuaternion(new THREE.Quaternion()));
+  return {pos:screenW.clone().addScaledVector(screenN,.35),look:screenW.clone()};
 }
 function startDive(){
   if(mode!=='idle'&&mode!=='intro')return;
   mode='diving';hint.classList.remove('on');hot=false;renderer.domElement.classList.remove('hot');bg.style.opacity=0;
   const tgt=screenTarget();
   // punkt pośredni: na wprost ekranu, by ruch nie był po skosie przez korpus
-  const mid=screenW.clone().add(new THREE.Vector3(0,0,14));
+  const mid=screenW.clone().addScaledVector(screenN,16);
   dive={t:performance.now(),dur:2300,from:cam.position.clone(),fromLook:HOME.look.clone(),mid,to:tgt.pos,look:tgt.look,fov0:cam.fov};
 }
 function bez(a,b,c,t){const u=1-t;return a.clone().multiplyScalar(u*u).add(b.clone().multiplyScalar(2*u*t)).add(c.clone().multiplyScalar(t*t));}
@@ -410,7 +431,7 @@ function surface(){
   ui.classList.remove('on');stage.style.visibility='visible';bg.style.opacity=1;
   mode='surfacing';
   const tgt=screenTarget();
-  dive={t:performance.now()+300,dur:1900,from:tgt.pos,fromLook:tgt.look,mid:screenW.clone().add(new THREE.Vector3(0,0,14)),to:HOME.pos.clone(),look:HOME.look.clone(),fov0:cam.fov,rev:true};
+  dive={t:performance.now()+300,dur:1900,from:tgt.pos,fromLook:tgt.look,mid:screenW.clone().addScaledVector(screenN,16),to:HOME.pos.clone(),look:HOME.look.clone(),fov0:cam.fov,rev:true};
   frameHome();const homePos=cam.position.clone();dive.to=homePos;
   cam.position.copy(tgt.pos);cam.lookAt(tgt.look);
 }
