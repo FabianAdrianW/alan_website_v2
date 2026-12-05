@@ -29,6 +29,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes breathe{0%,100%{opacity:.35}50%{opacity:1}}
 @keyframes glint{0%,55%{transform:translateX(-45%)}85%,100%{transform:translateX(45%)}}
 .diving #scr::before,.diving #scr::after{opacity:0;animation:none}
+/* napisy na papierowym tle — leżą w płaszczyźnie zdjęcia (pochylone jak tło) */
+#menu{position:absolute;left:16.2%;top:15.5%;display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*.35);transform:rotate(10.5deg);transform-origin:0 0;transition:opacity .5s}
+#menu button,#menu a{font:400 calc(var(--u)*3.4)/.92 Anton,"Arial Narrow",Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase;color:#141414;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;mix-blend-mode:multiply;opacity:.88;transition:color .35s,opacity .35s,text-shadow .35s,transform .35s}
+#menu a{font-size:calc(var(--u)*1.9);margin-top:calc(var(--u)*.6)}
+#menu .sig{font:500 calc(var(--u)*.78)/1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.32em;text-transform:uppercase;color:#2a2a2a;mix-blend-mode:multiply;margin-bottom:calc(var(--u)*.9)}
+#menu button:hover,#menu a:hover,#menu button:focus-visible,#menu a:focus-visible{color:#ff4a14;opacity:1;mix-blend-mode:normal;text-shadow:0 0 calc(var(--u)*.6) rgba(255,90,20,.55),0 0 calc(var(--u)*1.8) rgba(255,70,10,.25);transform:translateX(calc(var(--u)*.4));outline:0}
+.diving #menu{opacity:0;pointer-events:none}
 #veil{position:fixed;inset:0;background:#000;pointer-events:none;opacity:1;transition:opacity 1.6s ease}
 
 /* ---------- WNĘTRZE EKRANU ---------- */
@@ -119,12 +126,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 </head>
 <body>
 
 <div id="stage" aria-label="Aparat Alana na skale — kliknij ekran aparatu">
   <div id="world">
-    <div class="L" id="Lbg"><img src="scene/bg.jpg" alt="Postać w masce kota z aparatem — zdjęcie Alana"></div>
+    <div class="L" id="Lbg"><img src="scene/bg.jpg" alt="Postać w masce kota z aparatem — zdjęcie Alana">
+      <nav id="menu" aria-label="Nawigacja">
+        <span class="sig">Alan · fotograf</span>
+        <button data-go="gallery">Portfolio</button>
+        <button data-go="about">O mnie</button>
+        <button data-go="contact">Kontakt</button>
+        <a href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">Instagram ↗</a>
+      </nav>
+    </div>
     <div class="L" id="Lscr" style="pointer-events:none"><div id="lcdHi"></div><button id="scr" style="pointer-events:auto" aria-label="Wejdź w ekran aparatu"></button></div>
   </div>
 </div>
@@ -177,6 +194,7 @@ function layout(){
   // wąskie ekrany: aparat ok. 62% szerokości
   ox=w>vw*1.15?Math.min(0,Math.max(vw-w,vw*.6-(SC.x+SC.w/2)*k)):(vw-w)/2;
   oy=(vh-h)/2;
+  world.style.setProperty('--u',w/100+'px');
   Object.assign(world.style,{width:w+'px',height:h+'px',transform:`translate(${ox}px,${oy}px)`});
   const o=`${(SC.x+SC.w/2)/IW*100}% ${(SC.y+SC.h/2)/IH*100}%`;
   [Lbg,Lscr].forEach(l=>l.style.transformOrigin=o);
@@ -201,14 +219,21 @@ function frame(now){
 requestAnimationFrame(frame);
 requestAnimationFrame(()=>{veil.style.opacity=0;mode='idle';});
 
-function startDive(){
+let afterEnter=null;
+function startDive(after){
   if(mode!=='idle')return;
+  afterEnter=typeof after==='function'?after:null;
   mode='diving';stage.classList.add('diving');
   dvAnim={t:performance.now(),dur:2600,from:0,to:1,done:()=>enterInside()};
   setTimeout(()=>{veil.style.transition='opacity .55s ease';veil.style.opacity=1;},2050);
 }
-scr.addEventListener('click',startDive);
-addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&mode==='idle'){e.preventDefault();startDive();}});
+scr.addEventListener('click',()=>startDive());
+document.getElementById('menu').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-go]');if(!b)return;
+  const go=b.dataset.go;
+  startDive(go==='about'?()=>Q[1].fn():go==='contact'?()=>Q[2].fn():null);
+});
+addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&mode==='idle'&&!e.target.closest('#menu')){e.preventDefault();startDive();}});
 
 function surface(){
   if(mode!=='inside')return;
@@ -281,8 +306,8 @@ function enterInside(){
   mode='inside';stage.style.visibility='hidden';
   ui.classList.add('on');
   veil.style.transition='opacity .9s ease';veil.style.opacity=0;
-  if(!photos.length)return;
-  show(cur,true);
+  if(photos.length)show(cur,true);
+  if(afterEnter){const f=afterEnter;afterEnter=null;setTimeout(f,450);}
 }
 
 /* --- pokrętło --- */
