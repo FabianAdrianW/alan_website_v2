@@ -21,14 +21,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #world{position:absolute;left:0;top:0;will-change:transform}
 .L{position:absolute;inset:0;will-change:transform}
 .L img,.L video{display:block;width:100%;height:100%;object-fit:cover}
-.fog{background-repeat:repeat-x;background-size:auto 100%;pointer-events:none;mix-blend-mode:screen}
-#fog1{top:12%;bottom:52%;opacity:.14;background-image:url(scene/fog1.webp);animation:drift 140s linear infinite}
-#fog2{top:55%;bottom:0;opacity:.06;background-image:url(scene/fog2.webp);animation:drift 85s linear infinite reverse}
-@keyframes drift{from{background-position-x:0}to{background-position-x:-2048px}}
-#grain{position:fixed;inset:-50%;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain 1.2s steps(6) infinite}
-@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
-#scr{position:absolute;left:72.93%;top:29.76%;width:4.6%;height:6.78%;cursor:pointer;border-radius:2px;overflow:hidden;outline:0}
-#lcdHi{position:absolute;left:72.93%;top:29.76%;width:4.6%;height:6.78%;background:url(photos/027_DC9CCUCMzY6.jpg) 50% 63.5%/189.5% 128.7% no-repeat;filter:brightness(.66) contrast(.92);opacity:0}
+#scr{position:absolute;left:13.29%;top:28.15%;width:4.86%;height:7.17%;cursor:pointer;border-radius:2px;overflow:hidden;outline:0}
+#lcdHi{position:absolute;left:13.29%;top:28.15%;width:4.86%;height:7.17%;background:url(photos/082_Cujj2_DMDUE.jpg) 72.56% 67.94%/232.3% 186.8% no-repeat;filter:brightness(.75);opacity:0}
 #scr::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 50%,rgba(225,232,245,.16),rgba(225,232,245,0) 75%);animation:breathe 3.6s ease-in-out infinite;transition:opacity .4s}
 #scr::after{content:"";position:absolute;inset:-60% -120%;background:linear-gradient(115deg,transparent 42%,rgba(240,245,255,.22) 49%,rgba(240,245,255,.05) 52%,transparent 58%);animation:glint 9s cubic-bezier(.5,0,.3,1) infinite;mix-blend-mode:screen}
 #scr:hover::before,#scr:focus-visible::before{animation:none;opacity:1;background:radial-gradient(75% 75% at 50% 50%,rgba(235,240,250,.3),rgba(235,240,250,.04) 80%)}
@@ -130,13 +124,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 <div id="stage" aria-label="Aparat Alana na skale — kliknij ekran aparatu">
   <div id="world">
-    <div class="L" id="Lbg"><img src="scene/bg.jpg" alt="Pustynia — zdjęcie Alana"></div>
-    <div class="L fog" id="fog1"></div>
+    <div class="L" id="Lbg"><img src="scene/bg.jpg" alt="Nocny pomost — zdjęcie Alana"></div>
     <div class="L" id="Lfg"><img src="scene/fg.webp" alt="Aparat na statywie"></div>
-    <div class="L fog" id="fog2"></div>
     <div class="L" id="Lscr" style="pointer-events:none"><div id="lcdHi"></div><button id="scr" style="pointer-events:auto" aria-label="Wejdź w ekran aparatu"></button></div>
   </div>
-  <div id="grain"></div>
 </div>
 <div id="veil"></div>
 
@@ -173,49 +164,41 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* =========================================================
    1. ŚWIAT ZE ZDJĘCIA — warstwy głębi + wejście w ekran
    ========================================================= */
-const IW=2560,IH=1442;                         // wymiary kadru
-const SC={x:1866.9,y:429.2,w:117.8,h:97.8};           // ekran LCD w pikselach kadru
+const IW=2560,IH=1440;                         // wymiary kadru
+const SC={x:340.2,y:405.3,w:124.4,h:103.2};           // ekran LCD w pikselach kadru
 const stage=document.getElementById('stage'),world=document.getElementById('world');
 const Lbg=document.getElementById('Lbg'),Lfg=document.getElementById('Lfg'),Lscr=document.getElementById('Lscr');
-const fog1=document.getElementById('fog1'),fog2=document.getElementById('fog2');
 const veil=document.getElementById('veil'),scr=document.getElementById('scr'),lcdHi=document.getElementById('lcdHi');
 let mode='intro',k=1,ox=0,oy=0;
 
 function layout(){
   const vw=innerWidth,vh=innerHeight;
-  k=Math.max(vw/IW,vh/IH)*1.03;                // 3% zapasu na paralaksę
+  k=Math.max(vw/IW,vh/IH);
   const w=IW*k,h=IH*k;
   // wąskie ekrany: aparat ok. 62% szerokości
-  ox=w>vw*1.15?Math.min(0,Math.max(vw-w,vw*.62-(SC.x+SC.w/2)*k)):(vw-w)/2;
+  ox=w>vw*1.15?Math.min(0,Math.max(vw-w,vw*.3-(SC.x+SC.w/2)*k)):(vw-w)/2;
   oy=(vh-h)/2;
   Object.assign(world.style,{width:w+'px',height:h+'px',transform:`translate(${ox}px,${oy}px)`});
   const o=`${(SC.x+SC.w/2)/IW*100}% ${(SC.y+SC.h/2)/IH*100}%`;
-  [Lbg,Lfg,Lscr,fog1,fog2].forEach(l=>l.style.transformOrigin=o);
+  [Lbg,Lfg,Lscr].forEach(l=>l.style.transformOrigin=o);
 }
 layout();addEventListener('resize',()=>{if(mode!=='inside')layout();});
 
-/* subtelna głębia: warstwy przesuwają się względem siebie za kursorem */
-let px=0,py=0,tx=0,ty=0,dv=0,dvT=0,dvAnim=null;
-addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5;});
+/* scena stoi; ruch tylko przy wejściu w ekran */
+let dv=0,dvAnim=null;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function frame(now){
-  px+=(tx-px)*.04;py+=(ty-py)*.04;
   if(dvAnim){const p=Math.min(1,(now-dvAnim.t)/dvAnim.dur);dv=dvAnim.from+(dvAnim.to-dvAnim.from)*ease(p);if(p>=1){const cb=dvAnim.done;dvAnim=null;cb&&cb();}}
   const sw=SC.w*k,sh=SC.h*k;
   const Sf=Math.max(innerWidth/sw,innerHeight/sh)*1.12; // skala, przy której ekran wypełnia okno
   const S=1+(Sf-1)*Math.pow(dv,2.2);
   const Sb=1+(Math.pow(Sf,.42)-1)*Math.pow(dv,1.6);      // tło rośnie wolniej → paralaksa głębi
-  const Sm=1+(Math.pow(Sf,.62)-1)*Math.pow(dv,1.8);
   // przesunięcie: punkt ekranu jedzie do środka okna
   const cx=ox+(SC.x+SC.w/2)*k,cy=oy+(SC.y+SC.h/2)*k;
   const mx=(innerWidth/2-cx)*ease(dv),my=(innerHeight/2-cy)*ease(dv);
-  const par=(1-dv);
-  Lbg.style.transform=`translate(${mx-px*6*par}px,${my-py*4*par}px) scale(${Sb})`;
-  fog1.style.transform=`translate(${mx-px*11*par}px,${my-py*6*par}px) scale(${Sm})`;
-  Lfg.style.transform=Lscr.style.transform=`translate(${mx-px*18*par}px,${my-py*10*par}px) scale(${S})`;
-  fog2.style.transform=`translate(${mx-px*26*par}px,${my-py*14*par}px) scale(${S*1.02})`;
+  Lbg.style.transform=`translate(${mx}px,${my}px) scale(${Sb})`;
+  Lfg.style.transform=Lscr.style.transform=`translate(${mx}px,${my}px) scale(${S})`;
   lcdHi.style.opacity=Math.min(1,Math.max(0,(dv-.3)/.35));
-  fog1.style.opacity=.14*(1-dv);fog2.style.opacity=.06*(1-Math.min(1,dv*2));
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
