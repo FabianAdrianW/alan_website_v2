@@ -43,6 +43,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .osd .blue{color:var(--blue)}
 [data-info="0"] .osd,[data-info="0"] #hist{opacity:0}
 [data-info="1"] #hist,[data-info="1"] .lvl2{opacity:0}
+#ui.idx #hist,#ui.idx .lvl2{opacity:0}
 
 /* index (SET) */
 #index{position:absolute;inset:6vh 4vw;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:10px;opacity:0;pointer-events:none;transition:opacity .35s}
@@ -95,7 +96,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #bSet:active,#bSet.press{transform:translate(-50%,-50%) scale(.94)}
 .tick{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#2b2d30;z-index:1;pointer-events:none}
 
-#exit{position:absolute;top:18px;right:calc(var(--panel-w) + 18px);font-size:10px;letter-spacing:.3em;color:var(--ink-dim);opacity:.0;transition:opacity .3s}
+#exit{position:absolute;top:22px;left:50%;transform:translateX(-50%);margin-left:calc(var(--panel-w) / -2);font-size:10px;letter-spacing:.3em;color:var(--ink-dim);opacity:.0;transition:opacity .3s}
 #ui:hover #exit{opacity:1}
 #exit:hover{color:var(--ink)}
 
@@ -107,7 +108,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   #bZoom{grid-column:1;grid-row:1}#bInfo{grid-column:1;grid-row:2}#bQ{grid-column:3;grid-row:1}#bPlay{grid-column:3;grid-row:2}
   #dialWrap{grid-column:2;grid-row:1/3;width:150px;height:150px}
   #index{grid-template-columns:repeat(3,1fr)}
-  #exit{right:18px;opacity:1}
+  #exit{margin-left:0;opacity:1}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
@@ -430,7 +431,8 @@ async function loadPhotos(){
   }
 }
 function fmtDate(alt=''){
-  const m=alt.match(/on (\w+) (\d+), (\d{4})/);if(!m)return'—';
+  const m=alt.match(/on (\w+) (\d+), (\d{4})/);
+  if(!m){const pl=alt.match(/ in ([^.@]+?)(?: with|\.|$)/);return pl?pl[1].trim():'';}
   const mo=['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf(m[1])+1;
   return `${String(m[2]).padStart(2,'0')}.${String(mo).padStart(2,'0')}.${m[3]}`;
 }
@@ -533,7 +535,7 @@ function toggleIndex(){
   stopShow();resetZoom();
   indexOn=!indexOn;
   if(indexOn){idxSel=cur;renderIndex();}else{show(idxSel);}
-  idx.classList.toggle('on',indexOn);[fA,fB].forEach(f=>f.style.visibility=indexOn?'hidden':'');
+  idx.classList.toggle('on',indexOn);ui.classList.toggle('idx',indexOn);[fA,fB].forEach(f=>f.style.visibility=indexOn?'hidden':'');
 }
 $('bSet').onclick=toggleIndex;
 
