@@ -99,6 +99,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #Lbg::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:7%;z-index:1;pointer-events:none;background:linear-gradient(90deg,#202020,rgba(32,32,32,0))}
 .L{position:absolute;inset:0}
 .diving .L{will-change:transform}
+.diving #ftg{opacity:0}
 .L img,.L video{display:block;width:100%;height:100%;object-fit:cover}
 #scr{position:absolute;left:59.20%;top:27.08%;width:7.38%;height:7.57%;cursor:pointer;border-radius:2px;overflow:hidden;outline:0}
 #lcdHi{position:absolute;left:59.20%;top:27.08%;width:7.38%;height:7.57%;border-radius:3px;background:#000 url(photos/001_DFlBwdFMvqQ.jpg) center/contain no-repeat;filter:brightness(.55);opacity:0}
@@ -109,6 +110,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes glint{0%,55%{transform:translateX(-45%)}85%,100%{transform:translateX(45%)}}
 .diving #scr::before,.diving #scr::after{opacity:0}
 /* wielki podpis na papierze, za postacią */
+#ftg{position:absolute;transition:opacity .2s;left:49.9%;top:4%;transform:translate(-50%,0) scaleX(1.32);font:400 max(10px,calc(var(--u)*1.05))/1 var(--disp);letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:#e9e7e3;mix-blend-mode:difference;opacity:.9;white-space:nowrap;pointer-events:none;user-select:none}
 #wm,.wm{position:absolute;left:18%;top:9.5%;transform:rotate(10.5deg);transform-origin:0 0;font:400 calc(var(--u)*12.5)/1 var(--disp);letter-spacing:.005em;color:#1f1f1f;mix-blend-mode:multiply;opacity:.86;white-space:nowrap;pointer-events:none;user-select:none}
 /* napisy na papierowym tle — leżą w płaszczyźnie zdjęcia (pochylone jak tło) */
 #menu{position:absolute;left:17.1%;top:37.5%;width:14.2%;z-index:2;transform:rotate(10.5deg);transform-origin:0 0;transition:opacity .5s}
@@ -307,6 +309,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       </nav>
     </div>
     <div class="L" id="Lfig" style="pointer-events:none"><img src="scene/fig.webp" fetchpriority="high" decoding="async" alt=""></div>
+    <div id="ftg" aria-hidden="true">Fotografia</div>
     <div class="L" id="Lscr" style="pointer-events:none"><div id="lcdHi"></div><button id="scr" style="pointer-events:auto" aria-label="Wejdź w ekran aparatu"></button></div>
   </div>
 </div>
@@ -408,12 +411,13 @@ function layout(){
   k=Math.max(vw/IW,vh/IH);                       // zawsze wypełnia cały ekran
   const w=IW*k,h=IH*k;
   // wąskie ekrany: aparat ok. 62% szerokości
-  const FIG=.446*IW;                              // środek sylwetki w kadrze
+  const FIG=.446*IW,HEAD=1285;                              // środek sylwetki w kadrze
   ox=narrow?Math.min(0,Math.max(vw-w,vw/2-.548*IW*k)):   // telefon: środek między głową a aparatem
     w>vw*1.15?Math.min(0,Math.max(vw-w,vw*.6-(SC.x+SC.w/2)*k))
     :Math.min(vw*.16,Math.max(vw-w,vw*.5-FIG*k));   // szeroki ekran: sylwetka na środku
   oy=narrow?0:(vh-h)/2;
   world.style.setProperty('--u',w/100+'px');
+  {const f=document.getElementById('ftg'),top=Math.max(narrow?18:12,oy+60*k);f.style.left=HEAD/IW*100+'%';f.style.top=(top-oy)/h*100+'%';}
   // biała kopia napisu: ta sama geometria, przycięta do obszaru poza kadrem
   const wo=document.getElementById('worldOut'),wc=document.getElementById('wmOut'),hero=document.getElementById('hero');
   const x0=stage.offsetLeft,y0=stage.offsetTop,W=hero.clientWidth,H=hero.clientHeight;
