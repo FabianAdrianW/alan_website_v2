@@ -414,7 +414,7 @@ function layout(){
   k=Math.max(vw/IW,vh/IH);                       // zawsze wypełnia cały ekran
   const w=IW*k,h=IH*k;
   // wąskie ekrany: aparat ok. 62% szerokości
-  const FIG=.446*IW,HEAD=1285;                              // środek sylwetki w kadrze
+  const FIG=1187,HEAD=1285;                            // środek sylwetki w kadrze
   ox=narrow?Math.min(0,Math.max(vw-w,vw/2-.548*IW*k)):   // telefon: środek między głową a aparatem
     w>vw*1.15?Math.min(0,Math.max(vw-w,vw*.6-(SC.x+SC.w/2)*k))
     :Math.min(vw*.16,Math.max(vw-w,vw*.5-FIG*k));   // szeroki ekran: sylwetka na środku
