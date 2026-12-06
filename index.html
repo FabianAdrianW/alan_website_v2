@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alan — wejdź w kadr</title>
+<link rel="preload" as="image" href="scene/bg.webp" fetchpriority="high">
+<link rel="preload" as="image" href="scene/fig.webp" fetchpriority="high">
+<link rel="preload" as="fetch" href="photos/meta.json" crossorigin>
 <style>
 :root{
   --ink:#8c9198;      /* tekst OSD — max ~41% luminancji */
@@ -60,7 +63,9 @@ html.narrow #wm,html.narrow #wmOut,html.narrow #menu{display:none}
 #works .ph img{height:100%!important;object-fit:cover}
 #works h3{font:400 clamp(26px,2.4vw,36px)/.95 var(--disp);text-transform:uppercase;margin-top:14px;transition:color .3s}
 #works figure:hover h3{color:var(--hot)}
-#works .ph{overflow:hidden;background:#d6d3ce}
+#works .ph{overflow:hidden;background:#d6d3ce center/cover no-repeat}
+#works .ph img{opacity:0;transition:opacity .5s,transform .9s cubic-bezier(.2,.7,.2,1),filter .5s}
+#works .ph img.in{opacity:1}
 #works img{display:block;width:100%;height:auto;transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .5s;filter:grayscale(.15)}
 #works figure:hover img{transform:scale(1.035);filter:none}
 #works figcaption{display:flex;justify-content:space-between;margin-top:8px;font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#5b5b5b}
@@ -276,7 +281,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <section id="hero">
 <div id="stage" aria-label="Zdjęcie Alana: postać w masce kota z aparatem — kliknij ekran aparatu">
   <div id="world">
-    <div class="L" id="Lbg"><img src="scene/bg.jpg" alt="Postać w masce kota z aparatem — zdjęcie Alana">
+    <div class="L" id="Lbg"><img src="scene/bg.webp" fetchpriority="high" decoding="async" alt="Postać w masce kota z aparatem — zdjęcie Alana">
       <div id="wm" class="wm" aria-hidden="true">ALAN</div>
       <nav id="menu" aria-label="Nawigacja" data-v="menu">
         <span class="sig">Fotograf · Wrocław</span>
@@ -301,7 +306,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         </div>
       </nav>
     </div>
-    <div class="L" id="Lfig" style="pointer-events:none"><img src="scene/fig.webp" alt=""></div>
+    <div class="L" id="Lfig" style="pointer-events:none"><img src="scene/fig.webp" fetchpriority="high" decoding="async" alt=""></div>
     <div class="L" id="Lscr" style="pointer-events:none"><div id="lcdHi"></div><button id="scr" style="pointer-events:auto" aria-label="Wejdź w ekran aparatu"></button></div>
   </div>
 </div>
@@ -328,7 +333,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         <p>Portrety, sylwetki, ciało w świetle i cieniu, okładki i projekty z artystami. Szukam momentu, w którym zdjęcie przestaje być ładne, a zaczyna być czyjeś.</p>
         <dl><div><dt>Miasto</dt><dd>Wrocław</dd></div><div><dt>Światło</dt><dd>Ciągłe, niskie</dd></div><div><dt>Retusz</dt><dd>Brak</dd></div><div><dt>Kadry</dt><dd class="kadry">179</dd></div></dl>
       </div>
-      <figure class="shot"><img src="photos/002_Cvx4EUmMLyB.jpg" alt="Sylwetka mężczyzny od tyłu w niskim świetle" loading="lazy"><span>№ 002</span></figure>
+      <figure class="shot"><img src="photos/w/1080/002_Cvx4EUmMLyB.webp" srcset="photos/w/640/002_Cvx4EUmMLyB.webp 640w, photos/w/1080/002_Cvx4EUmMLyB.webp 1080w, photos/w/1600/002_Cvx4EUmMLyB.webp 1600w" sizes="(max-width:820px) 100vw, 40vw" alt="Sylwetka mężczyzny od tyłu w niskim świetle" loading="lazy" decoding="async"><span>№ 002</span></figure>
     </div>
   </div>
 </section>
@@ -577,13 +582,15 @@ const $=id=>document.getElementById(id);
 const fA=$('fA'),fB=$('fB');let front=fA,back=fB;
 let photos=[],projects=[],set=null,setName='',idxTab='all',cur=0,info=1,zoom=0,zoomLvl=2.5,indexOn=false,qOn=false,sheetOn=false,showTimer=null,qSel=0,idxSel=0;
 
+const BIG=Math.min(screen.width,screen.height)*devicePixelRatio>1100||Math.max(innerWidth,innerHeight)*devicePixelRatio>2000?1600:1080;
 async function loadPhotos(){
   try{
     const r=await fetch('photos/meta.json');if(!r.ok)throw 0;
     const meta=await r.json();
     photos=meta.map(m=>{const a=m.alt||'';const d=a.match(/on (\w+) (\d+), (\d{4})/);const pl=a.match(/ in ([^.]+?)(?: with |\.|$)/);
       const tags=[...new Set((a.match(/@[\w.]+/g)||[]).map(t=>t.replace(/\.$/,'')))].filter(t=>t!=='@wwwwalan');
-      return{src:'photos/'+m.file,thumb:'photos/t/'+m.file,w:m.w,h:m.h,date:fmtDate(a),d:d?fmtDate(a):'',pl:pl?pl[1].trim():'',tags};});
+      const wb=m.webp?(z=>'photos/w/'+z+'/'+m.webp):null;
+      return{src:wb?wb(BIG):'photos/'+m.file,thumb:wb?wb(640):'photos/t/'+m.file,set:wb?`${wb(640)} 640w, ${wb(1080)} 1080w, ${wb(1600)} 1600w`:'',lq:m.lq||'',w:m.w,h:m.h,date:fmtDate(a),d:d?fmtDate(a):'',pl:pl?pl[1].trim():'',tags};});
     try{projects=await (await fetch('photos/projects.json')).json();
       projects.forEach(pr=>{pr.idx=pr.kadry.map(n=>+n-1).filter(i=>photos[i]);pr.cover=Math.max(0,+pr.okladka-1);pr.idx.forEach(i=>photos[i].proj=pr);});}catch(_){projects=[];}
   }catch(_){
@@ -716,7 +723,7 @@ function renderIndex(){
   idx.classList.toggle('proj',idxTab==='proj');renderBar();$('proj').textContent='';
   if(idxTab==='proj'){
     projects.slice(page*per,page*per+per).forEach((pr,k)=>{const i=page*per+k;
-      const d=document.createElement('div');d.style.backgroundImage=`url("${photos[pr.cover].thumb}"),url("${photos[pr.cover].src}")`;
+      const d=document.createElement('div');d.style.backgroundImage=`url("${photos[pr.cover].thumb}"),url("${photos[pr.cover].lq}")`;
       d.innerHTML=`<span class="pn">${esc(pr.nazwa)}</span><span class="pc">${String(pr.idx.length).padStart(2,'0')} kadrów · ${esc(pr.rok)}</span>`;
       if(i===idxSel)d.className='sel';d.onclick=()=>{idxSel=i;setLevel('down');};idx.appendChild(d);});
     $('cnt').textContent=`PROJEKT ${pad3(idxSel+1)}/${pad3(projects.length)}`;
@@ -724,7 +731,7 @@ function renderIndex(){
   }
   const m=members();
   m.slice(page*per,page*per+per).forEach((pi,k)=>{const i=page*per+k;
-    const d=document.createElement('div');d.style.backgroundImage=`url("${photos[pi].thumb}"),url("${photos[pi].src}")`;
+    const d=document.createElement('div');d.style.backgroundImage=`url("${photos[pi].thumb}"),url("${photos[pi].lq}")`;
     if(i===idxSel)d.className='sel';d.onclick=()=>{idxSel=i;setLevel('down');};idx.appendChild(d);});
   if(set)$('proj').textContent=setName+' · ';
   $('cnt').textContent=`${pad3(idxSel+1)}/${pad3(m.length)}`;
@@ -812,7 +819,7 @@ loadPhotos().then(()=>{
   $('cntAll').textContent=`${projects.length} projektów · ${photos.length} kadrów`;
   const W=$('works');
   W.innerHTML=projects.map((pr,k)=>{const p=photos[pr.cover];
-    return `<figure data-p="${k}"><div class="ph"><img src="${p.src}" loading="lazy" alt="${esc(pr.nazwa)} — okładka projektu"></div><h3>${esc(pr.nazwa)}</h3><figcaption><span>${String(pr.idx.length).padStart(2,'0')} kadrów</span><span>${esc(pr.rok)}</span></figcaption></figure>`;}).join('');
+    return `<figure data-p="${k}"><div class="ph" style="background-image:url('${p.lq}')"><img src="${p.thumb}" srcset="${p.set}" sizes="(max-width:700px) 92vw, (max-width:1100px) 46vw, 31vw" loading="${k<3?'eager':'lazy'}" decoding="async" onload="this.classList.add('in')" alt="${esc(pr.nazwa)} — okładka projektu"></div><h3>${esc(pr.nazwa)}</h3><figcaption><span>${String(pr.idx.length).padStart(2,'0')} kadrów</span><span>${esc(pr.rok)}</span></figcaption></figure>`;}).join('');
   W.addEventListener('click',e=>{const f=e.target.closest('figure');if(f){const pr=projects[+f.dataset.p];openDirect(pr.idx[0],pr);}});
 });
 $('allBtn').onclick=()=>openDirect(0,null);

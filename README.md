@@ -31,3 +31,6 @@ Puste pola się nie wyświetlają. Bez wpisu INFO pokazuje numer, datę/miejsce 
 ```
 Podział jest roboczy (po sesjach, osobach i miejscach z Instagrama) — popraw nazwy, składy i dopisz `opis`.
 W aparacie: SET → zakładka „Projekty” albo Q → „Projekty”. Pokrętło przewija wtedy tylko kadry projektu.
+
+## Szybkość
+Po dodaniu lub podmianie zdjęć uruchom `python tools/optimize.py` — tworzy lekkie wersje WebP (640/1080/1600 px) w `photos/w/` i mikropodglądy w `meta.json`. Strona korzysta tylko z nich; oryginalne JPEG-i zostają jako źródło.
