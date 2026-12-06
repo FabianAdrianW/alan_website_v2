@@ -19,14 +19,13 @@ body{background:#000;color:var(--ink);font:13px/1.4 "SF Mono",ui-monospace,Menlo
 :root{--paper:#e9e7e3;--ink2:#121212;--hot:#ff4a14;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--disp:Anton,"Arial Narrow",Impact,sans-serif;--sans:Inter,system-ui,sans-serif;--edge:clamp(10px,1.4vw,20px);--hd:58px;--ft:46px}
 
 /* ---------- PASEK GÓRNY ---------- */
-#top{position:fixed;top:0;left:0;right:0;height:var(--hd);z-index:4;display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--edge) + 6px);color:#e4e2de;background:rgba(0,0,0,0);transition:background .35s,opacity .4s;font:500 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase}
+#top{position:fixed;top:0;left:0;right:0;height:var(--hd);z-index:4;display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--edge) + 6px);color:#e4e2de;mix-blend-mode:difference;transition:opacity .4s;font:500 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase}
 #top a,#top button{color:inherit;text-decoration:none;letter-spacing:inherit;text-transform:inherit;font:inherit}
 #top .brand{font:400 22px/1 var(--disp);letter-spacing:.02em;text-transform:none}
 #top nav{display:flex;gap:clamp(14px,2.4vw,36px)}
 #top .mnav{display:none}
 #top .cta{font:400 22px/1 var(--disp);letter-spacing:.02em;text-transform:none;transition:color .25s}
 #top .cta:hover,#top .cta:focus-visible{color:var(--hot);text-shadow:0 0 14px rgba(255,74,20,.45);outline:0}
-#top.solid{background:#000}
 #top nav a:hover,#top nav button:hover{color:var(--hot)}
 html.lock #top{opacity:0;pointer-events:none}
 
@@ -806,7 +805,6 @@ loadPhotos().then(()=>{
     return `<figure data-p="${k}"><div class="ph"><img src="${p.src}" loading="lazy" alt="${esc(pr.nazwa)} — okładka projektu"></div><h3>${esc(pr.nazwa)}</h3><figcaption><span>${String(pr.idx.length).padStart(2,'0')} kadrów</span><span>${esc(pr.rok)}</span></figcaption></figure>`;}).join('');
   W.addEventListener('click',e=>{const f=e.target.closest('figure');if(f){const pr=projects[+f.dataset.p];openDirect(pr.idx[0],pr);}});
 });
-addEventListener('scroll',()=>$('top').classList.toggle('solid',scrollY>innerHeight-70),{passive:true});
 $('allBtn').onclick=()=>openDirect(0,null);
 $('navPort').onclick=()=>{scrollY<80?startDive():openDirect(0);};
 addEventListener('resize',()=>{if(mode==='idle')layout();});
