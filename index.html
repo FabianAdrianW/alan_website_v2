@@ -110,7 +110,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .diving .L{will-change:transform}
 .diving #ftg{opacity:0}
 #ftgTop{position:absolute;top:calc(var(--hd)/2);left:50%;z-index:3;transform:translate(-100%,-50%) scaleX(1.32);transform-origin:100% 50%;font:400 15px/1 var(--disp);letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:#e4e2de;white-space:nowrap;pointer-events:none;user-select:none}
-html:not(.narrow) #ftg,html.narrow #ftgTop{display:none}
+html:not(.narrow) #ftg,html.narrow #ftgTop,html.lock #ftgTop{display:none}
 .L img,.L video{display:block;width:100%;height:100%;object-fit:cover}
 #scr{position:absolute;left:59.20%;top:27.08%;width:7.38%;height:7.57%;cursor:pointer;border-radius:2px;overflow:hidden;outline:0}
 #lcdHi{position:absolute;left:59.20%;top:27.08%;width:7.38%;height:7.57%;border-radius:3px;background:#000 url(photos/001_DFlBwdFMvqQ.jpg) center/contain no-repeat;filter:brightness(.55);opacity:0}
@@ -271,9 +271,9 @@ html:not(.narrow) #ftg,html.narrow #ftgTop{display:none}
 
 @media (max-width:760px){
   :root{--panel-w:0px}
-  #view{inset:0 0 230px 0}
-  #panel{top:auto;height:230px;width:100%}
-  .pad{grid-template-columns:54px 150px 54px;grid-template-rows:54px 54px;gap:14px 18px;transform:none}
+  #view{inset:0 0 206px 0}
+  #panel{top:auto;height:206px;width:100%}
+  .pad{grid-template-columns:54px 150px 54px;grid-template-rows:68px 68px;gap:14px 18px;align-items:center;transform:none}
   #bZoom{grid-column:1;grid-row:1}#bInfo{grid-column:1;grid-row:2}#bQ{grid-column:3;grid-row:1}#bPlay{grid-column:3;grid-row:2}
   #dialWrap{grid-column:2;grid-row:1/3;width:150px;height:150px}
   #index{grid-template-columns:repeat(3,1fr)}
@@ -284,7 +284,7 @@ html:not(.narrow) #ftg,html.narrow #ftgTop{display:none}
   #osdTL #cnt{flex:none}
   #ui.idx #osdTL{opacity:0}
   #osdTR{top:76px;right:16px}
-  .frame{inset:80px 12px 46px}
+  .frame{inset:74px 0 38px}
   #idxBar{top:50px;left:14px;right:14px;overflow-x:auto;scrollbar-width:none}
   #idxBar button{flex:none;padding:7px 9px;letter-spacing:.14em}
   #index{top:94px;left:14px;right:14px;bottom:40px}
