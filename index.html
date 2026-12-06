@@ -277,7 +277,17 @@ html:not(.narrow) #ftg,html.narrow #ftgTop{display:none}
   #bZoom{grid-column:1;grid-row:1}#bInfo{grid-column:1;grid-row:2}#bQ{grid-column:3;grid-row:1}#bPlay{grid-column:3;grid-row:2}
   #dialWrap{grid-column:2;grid-row:1/3;width:150px;height:150px}
   #index{grid-template-columns:repeat(3,1fr)}
-  #exit{margin-left:0}#exitX{right:18px}
+  #exit{left:14px;top:12px;margin-left:0;transform:none;white-space:nowrap}#exit .k{display:none}
+  #exitX{right:14px;top:12px;white-space:nowrap}
+  #osdTL{top:52px;left:16px;right:16px;display:flex;gap:10px;white-space:nowrap;font-size:11px}
+  #osdTL #proj{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #osdTL #cnt{flex:none}
+  #ui.idx #osdTL{opacity:0}
+  #osdTR{top:76px;right:16px}
+  .frame{inset:80px 12px 46px}
+  #idxBar{top:50px;left:14px;right:14px;overflow-x:auto;scrollbar-width:none}
+  #idxBar button{flex:none;padding:7px 9px;letter-spacing:.14em}
+  #index{top:94px;left:14px;right:14px;bottom:40px}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
