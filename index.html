@@ -131,7 +131,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #shutter i:last-child{bottom:0;transform:translateY(101%);box-shadow:0 -2px 0 #2a2b2e}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;background:radial-gradient(circle at var(--fx,60%) var(--fy,20%),#fff 0,rgba(255,255,255,.92) 6%,rgba(250,248,244,.55) 30%,rgba(245,242,238,.2) 60%,rgba(245,242,238,0) 85%)}
 .diving #menu{opacity:0;pointer-events:none}
-#veil{position:fixed;inset:0;background:#000;pointer-events:none;opacity:1;transition:opacity 1.6s ease}
+#veil{position:fixed;inset:0;z-index:8;background:#000;pointer-events:none;opacity:1;transition:opacity 1.2s ease;display:grid;place-items:center}
+/* oczekiwanie: dioda zasilania aparatu + napis, jak przy włączaniu */
+#veil .ld{display:flex;align-items:center;gap:12px;font:500 10.5px/1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.32em;text-transform:uppercase;color:#5d636a;transition:opacity .3s;opacity:0;animation:ldIn .4s .45s forwards}
+@keyframes ldIn{to{opacity:1}}
+#veil .ld i{width:7px;height:7px;border-radius:50%;background:#ff4a14;box-shadow:0 0 10px rgba(255,74,20,.8);animation:led 1.1s ease-in-out infinite}
+@keyframes led{0%,100%{opacity:.25}50%{opacity:1}}
+#veil.ready .ld{opacity:0!important;animation:none}
 
 /* ---------- WNĘTRZE EKRANU ---------- */
 #ui{position:fixed;inset:0;background:#000;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
@@ -333,7 +339,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 <div id="flash"></div>
 <div id="shutter" aria-hidden="true"><i></i><i></i></div>
-<div id="veil"></div>
+<div id="veil"><div class="ld"><i></i>Włączanie aparatu</div></div>
 
 <section id="ui" data-info="1" aria-label="Galeria w ekranie aparatu">
   <div id="view">
@@ -430,7 +436,7 @@ addEventListener('resize',()=>tgtCache=null);
 requestAnimationFrame(frame);
 // odsłoń scenę dopiero, gdy oba obrazy są w pełni zdekodowane — bez rysowania kawałkami
 Promise.all([...world.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve()))
-  .then(()=>requestAnimationFrame(()=>{veil.style.opacity=0;mode='idle';}));
+  .then(()=>{veil.classList.add('ready');requestAnimationFrame(()=>{veil.style.opacity=0;mode='idle';});});
 
 let afterEnter=null;
 let entry='camera';
