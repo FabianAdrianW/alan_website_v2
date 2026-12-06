@@ -36,7 +36,6 @@ html.lock #top{opacity:0;pointer-events:none}
 
 /* ---------- PIERWSZY EKRAN: scena w ramie ---------- */
 #hero{position:relative;height:100vh;height:100svh;min-height:520px;padding:var(--hd) var(--edge) 0;overflow:hidden}
-@media (max-width:820px) and (orientation:portrait){#hero{height:auto;min-height:0}}
 /* ALAN wychodzący poza kadr — na czerni dokończony bielą */
 #wmOut{position:absolute;inset:0;pointer-events:none;z-index:1;transition:opacity .3s}
 #worldOut{position:absolute}
@@ -399,14 +398,15 @@ function layout(){
   // telefon w pionie: kadr od głowy do aparatu na całą szerokość, wysokość sceny dopasowana do zdjęcia
   const narrow=innerWidth<820&&innerHeight>innerWidth;
   const vw=stage.clientWidth;
-  if(narrow){k=vw/(.40*IW);stage.style.height=Math.round(IH*k)+'px';}else{stage.style.height='';}
+
   document.documentElement.classList.toggle('narrow',narrow);
   const vh=stage.clientHeight;
-  if(!narrow)k=Math.max(vw/IW,vh/IH);
+  k=Math.max(vw/IW,vh/IH);                       // zawsze wypełnia cały ekran
   const w=IW*k,h=IH*k;
   // wąskie ekrany: aparat ok. 62% szerokości
   const FIG=.446*IW;                              // środek sylwetki w kadrze
-  ox=narrow?-.355*IW*k:w>vw*1.15?Math.min(0,Math.max(vw-w,vw*.6-(SC.x+SC.w/2)*k))
+  ox=narrow?Math.min(0,Math.max(vw-w,vw/2-.548*IW*k)):   // telefon: środek między głową a aparatem
+    w>vw*1.15?Math.min(0,Math.max(vw-w,vw*.6-(SC.x+SC.w/2)*k))
     :Math.min(vw*.16,Math.max(vw-w,vw*.5-FIG*k));   // szeroki ekran: sylwetka na środku
   oy=narrow?0:(vh-h)/2;
   world.style.setProperty('--u',w/100+'px');
