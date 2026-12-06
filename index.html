@@ -13,7 +13,12 @@
   --panel-w:220px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:#000;scroll-behavior:smooth;scrollbar-gutter:stable}
+html{background:#000;scroll-behavior:smooth;scrollbar-gutter:stable;overflow-x:clip}
+body{overflow-x:clip}
+.ar{display:inline-block;width:.62em;height:.62em;vertical-align:.08em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square;overflow:visible}
+#kontakt .big .ar{stroke-width:1.1;width:.55em;height:.55em}
+#menu .ar{width:.5em;height:.5em;stroke-width:1.4}
+#qmenu button i .ar{width:22px;height:22px}
 html.lock{overflow:hidden}
 body{background:#000;color:var(--ink);font:13px/1.4 "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 :root{--paper:#e9e7e3;--ink2:#121212;--hot:#ff4a14;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;--disp:Anton,"Arial Narrow",Impact,sans-serif;--sans:Inter,system-ui,sans-serif;--edge:clamp(10px,1.4vw,20px);--hd:58px;--ft:46px}
@@ -30,12 +35,14 @@ body{background:#000;color:var(--ink);font:13px/1.4 "SF Mono",ui-monospace,Menlo
 html.lock #top{opacity:0;pointer-events:none}
 
 /* ---------- PIERWSZY EKRAN: scena w ramie ---------- */
-#hero{position:relative;height:100vh;height:100svh;min-height:520px;padding:var(--hd) var(--edge) 0}
+#hero{position:relative;height:100vh;height:100svh;min-height:520px;padding:var(--hd) var(--edge) 0;overflow:hidden}
+@media (max-width:820px) and (orientation:portrait){#hero{height:auto;min-height:0}}
 /* ALAN wychodzący poza kadr — na czerni dokończony bielą */
 #wmOut{position:absolute;inset:0;pointer-events:none;z-index:1;transition:opacity .3s}
 #worldOut{position:absolute}
 #worldOut .wm{color:#e9e7e3;mix-blend-mode:normal;opacity:.94}
 #stage.diving~#wmOut,html.lock #wmOut{opacity:0}
+html.narrow #wm,html.narrow #wmOut,html.narrow #menu{display:none}
 
 /* ---------- SEKCJE NA PAPIERZE ---------- */
 .paper{position:relative;background:var(--paper);color:var(--ink2);overflow:hidden}
@@ -263,7 +270,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <button id="navPort">Portfolio</button>
     <a href="#o-mnie">O mnie</a>
     <a href="#kontakt">Kontakt</a>
-    <a class="opt" href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">Instagram ↗</a>
+    <a class="opt" href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">Instagram <svg class="ar" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
   </nav>
 </header>
 
@@ -278,7 +285,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
           <button data-go="gallery">Portfolio</button>
           <button data-go="about">O mnie</button>
           <button data-go="contact">Kontakt</button>
-          <a class="small" href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">Instagram ↗</a>
+          <a class="small" href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">Instagram <svg class="ar" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
         </div>
         <div class="v" data-v="about" aria-live="polite">
           <h2>O mnie</h2>
@@ -290,7 +297,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         <div class="v" data-v="contact" aria-live="polite">
           <h2>Kontakt</h2>
           <p>Sesje, współprace, okładki, wystawy. Napisz w kilku zdaniach, co masz w głowie — odpiszę.</p>
-          <a class="big" href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">@wwwwalan ↗</a>
+          <a class="big" href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">@wwwwalan <svg class="ar" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
           <span class="lbl">Instagram · najszybciej</span>
           <button class="back" data-go="menu">← wróć</button>
         </div>
@@ -331,7 +338,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <footer id="kontakt">
   <div class="wrap">
     <p class="lead2">Sesje, współprace, okładki, wystawy. Napisz w kilku zdaniach, co masz w głowie — odpiszę.</p>
-    <a class="big" href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">@wwwwalan ↗</a>
+    <a class="big" href="https://www.instagram.com/wwwwalan/" target="_blank" rel="noopener">@wwwwalan <svg class="ar" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5"/></svg></a>
   </div>
 </footer>
 
@@ -389,14 +396,19 @@ function glintGrid(){
 }
 document.fonts&&document.fonts.ready.then(()=>glintGrid());
 function layout(){
-  const vw=stage.clientWidth,vh=stage.clientHeight;
-  k=Math.max(vw/IW,vh/IH);
+  // telefon w pionie: kadr od głowy do aparatu na całą szerokość, wysokość sceny dopasowana do zdjęcia
+  const narrow=innerWidth<820&&innerHeight>innerWidth;
+  const vw=stage.clientWidth;
+  if(narrow){k=vw/(.40*IW);stage.style.height=Math.round(IH*k)+'px';}else{stage.style.height='';}
+  document.documentElement.classList.toggle('narrow',narrow);
+  const vh=stage.clientHeight;
+  if(!narrow)k=Math.max(vw/IW,vh/IH);
   const w=IW*k,h=IH*k;
   // wąskie ekrany: aparat ok. 62% szerokości
   const FIG=.446*IW;                              // środek sylwetki w kadrze
-  ox=w>vw*1.15?Math.min(0,Math.max(vw-w,vw*.6-(SC.x+SC.w/2)*k))
+  ox=narrow?-.355*IW*k:w>vw*1.15?Math.min(0,Math.max(vw-w,vw*.6-(SC.x+SC.w/2)*k))
     :Math.min(vw*.16,Math.max(vw-w,vw*.5-FIG*k));   // szeroki ekran: sylwetka na środku
-  oy=(vh-h)/2;
+  oy=narrow?0:(vh-h)/2;
   world.style.setProperty('--u',w/100+'px');
   // biała kopia napisu: ta sama geometria, przycięta do obszaru poza kadrem
   const wo=document.getElementById('worldOut'),wc=document.getElementById('wmOut'),hero=document.getElementById('hero');
@@ -687,7 +699,7 @@ function renderCase(){
   cs.innerHTML=`<p class="ey">Case study · № ${no}</p><h3>${esc(c.tytul||(p.proj?p.proj.nazwa:'Kadr № '+no))}</h3>`+
     ((c.opis||(p.proj&&p.proj.opis))?`<p class="op">${esc(c.opis||p.proj.opis)}</p>`:'')+
     `<dl>${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>`+
-    (c.link?`<a href="${esc(c.link)}" target="_blank" rel="noopener">Zobacz projekt ↗</a>`:'');
+    (c.link?`<a href="${esc(c.link)}" target="_blank" rel="noopener">Zobacz projekt <svg class="ar" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5"/></svg></a>`:'');
 }
 function openCase(){closeQ();caseOn=true;renderCase();cs.classList.add('on');$('bInfo').classList.add('on');}
 function closeCase(){caseOn=false;cs.classList.remove('on');$('bInfo').classList.remove('on');}
@@ -753,7 +765,7 @@ const Q=[
   {i:'03',t:'O mnie',fn:()=>{closeQ();exitTo('o-mnie');}},
   {i:'04',t:'Kontakt',fn:()=>{closeQ();exitTo('kontakt');}},
   {i:'▦',t:'Wszystkie kadry',fn:()=>{closeQ();openIndex('all');}},
-  {i:'↗',t:'Instagram',fn:()=>{closeQ();open('https://www.instagram.com/wwwwalan/','_blank','noopener');}},
+  {i:'<svg class="ar" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5"/></svg>',t:'Instagram',fn:()=>{closeQ();open('https://www.instagram.com/wwwwalan/','_blank','noopener');}},
 ];
 const qm=$('qmenu');
 function renderQ(){const g=qm.querySelector('.g');g.innerHTML='';Q.forEach((q,i)=>{const b=document.createElement('button');b.setAttribute('role','menuitem');b.innerHTML=`<i>${q.i}</i><b>${q.t}</b>`;if(i===qSel)b.className='sel';b.onclick=()=>{qSel=i;pickQ();};b.onmouseenter=()=>{qSel=i;qm.querySelectorAll('.g button').forEach((x,j)=>x.classList.toggle('sel',j===i));};g.appendChild(b);});}
