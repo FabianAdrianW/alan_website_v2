@@ -437,8 +437,7 @@ function frame(now){
   const cx=ox+(SC.x+SC.w/2)*k,cy=oy+(SC.y+SC.h/2)*k;
   const mx=(T.x-sr.left-cx)*ease(dv),my=(T.y-sr.top-cy)*ease(dv);
   Lbg.style.transform=Lfig.style.transform=Lscr.style.transform=dv===0?'':`translate(${mx}px,${my}px) scale(${S})`;
-  lcdHi.style.opacity=Math.min(1,Math.max(0,(dv-.25)/.3));
-  lcdHi.style.filter=`brightness(${.55+.45*Math.pow(dv,3)})`;
+  // zdjęcie pojawia się dopiero za migawką — na ekranie aparatu nic się nie wyświetla
   requestAnimationFrame(frame);
 }
 let tgtCache=null;
