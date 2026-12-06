@@ -255,6 +255,12 @@ html:not(.narrow) #ftg,html.narrow #ftgTop{display:none}
 #dial::after{content:"";position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle at 40% 32%,#1d1e20,#0b0b0c 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 -3px 8px rgba(0,0,0,.8)}
 #bSet{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);z-index:2;font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:13px;letter-spacing:.06em}
 #bSet:active,#bSet.press{transform:translate(-50%,-50%) scale(.94)}
+#dialHint{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1;color:var(--ink-dim);opacity:.6;transition:opacity .35s,color .35s}
+#dialHint path{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-dasharray:2 5}
+#dialHint marker path{stroke-dasharray:none}
+#dialWrap:hover #dialHint,#dialHint.hint{color:var(--ink);opacity:1}
+#dialWrap:hover #dialHint path{animation:dhFlow 1.4s linear infinite}
+@keyframes dhFlow{to{stroke-dashoffset:-14}}
 .tick{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#2b2d30;z-index:1;pointer-events:none}
 
 #exit,#exitX{position:absolute;top:18px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#7d848b;padding:6px 0;transition:color .2s}
@@ -387,6 +393,7 @@ html:not(.narrow) #ftg,html.narrow #ftgTop{display:none}
       <button class="btn" id="bInfo" aria-label="Informacje o zdjęciu">INFO</button>
       <button class="btn q" id="bQ" aria-label="Szybkie menu"><i>Q</i></button>
       <div id="dialWrap">
+        <svg id="dialHint" viewBox="-89 -89 178 178" aria-hidden="true"><defs><marker id="dhA" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1 7 5 1 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><path d="M33.5 -92.1A98 98 0 0 1 92.1 -33.5" marker-end="url(#dhA)"/><path d="M-33.5 92.1A98 98 0 0 1 -92.1 33.5" marker-end="url(#dhA)"/></svg>
         <div id="dial" aria-label="Pokrętło — przewijanie zdjęć" role="slider" tabindex="0"></div>
         <button class="btn" id="bSet" aria-label="SET — indeks / wybór">SET</button>
       </div>
@@ -665,6 +672,7 @@ function enterInside(instant){
   if(indexOn)showIndex(false);
   if(photos.length)show(cur,true);
   if(afterEnter){const f=afterEnter;afterEnter=null;setTimeout(f,450);}
+  dialNudge();
 }
 
 /* --- pokrętło --- */
@@ -686,7 +694,15 @@ function step(dir){
   if(indexOn){const n=idxTab==='proj'?projects.length:members().length;idxSel=(idxSel+dir+n)%n;renderIndex();return;}
   stopShow();show(nextIn(dir));
 }
-function rotateBy(deg){
+function dialNudge(){
+  let used=false;try{used=localStorage.getItem('dialUsed')==='1';}catch(_){}
+  if(used||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  setTimeout(()=>{if(mode!=='inside')return;const h=$('dialHint');h.classList.add('hint');
+    dial.animate([{transform:`rotate(${dialAng}deg)`},{transform:`rotate(${dialAng+16}deg)`,offset:.35},{transform:`rotate(${dialAng-7}deg)`,offset:.7},{transform:`rotate(${dialAng}deg)`}],{duration:1100,easing:'cubic-bezier(.4,0,.2,1)'});
+    setTimeout(()=>h.classList.remove('hint'),1800);},1100);
+}
+const dialUsed=()=>{try{localStorage.setItem('dialUsed','1');}catch(_){}};
+function rotateBy(deg){dialUsed();
   setDial(dialAng+deg);acc+=deg;
   while(Math.abs(acc)>=STEP){const d=Math.sign(acc);acc-=d*STEP;step(d);}
 }
