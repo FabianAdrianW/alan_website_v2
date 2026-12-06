@@ -44,6 +44,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #menu .lbl{margin-top:calc(var(--u)*.3);font:500 calc(var(--u)*.68)/1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:#4a4a4a;mix-blend-mode:multiply}
 #menu button.back{font:500 calc(var(--u)*.78)/1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.24em;margin-top:calc(var(--u)*.9)}
 #menu button:hover,#menu a:hover,#menu button:focus-visible,#menu a:focus-visible{color:#ff4a14;opacity:1;mix-blend-mode:normal;text-shadow:0 0 calc(var(--u)*.6) rgba(255,90,20,.55),0 0 calc(var(--u)*1.8) rgba(255,70,10,.25);transform:translateX(calc(var(--u)*.4));outline:0}
+#shutter{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+#shutter i{position:absolute;left:0;right:0;height:50.5%;background:repeating-linear-gradient(180deg,#0a0a0b 0 calc(25% - 1px),#1a1b1d calc(25% - 1px) 25%),#0a0a0b}
+#shutter i:first-child{top:0;transform:translateY(-101%);box-shadow:0 2px 0 #2a2b2e}
+#shutter i:last-child{bottom:0;transform:translateY(101%);box-shadow:0 -2px 0 #2a2b2e}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;background:radial-gradient(circle at var(--fx,60%) var(--fy,20%),#fff 0,rgba(255,255,255,.92) 6%,rgba(250,248,244,.55) 30%,rgba(245,242,238,.2) 60%,rgba(245,242,238,0) 85%)}
 .diving #menu{opacity:0;pointer-events:none}
 #veil{position:fixed;inset:0;background:#000;pointer-events:none;opacity:1;transition:opacity 1.6s ease}
@@ -172,6 +176,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   </div>
 </div>
 <div id="flash"></div>
+<div id="shutter" aria-hidden="true"><i></i><i></i></div>
 <div id="veil"></div>
 
 <section id="ui" data-info="1" aria-label="Galeria w ekranie aparatu">
@@ -232,13 +237,14 @@ layout();addEventListener('resize',()=>{if(mode!=='inside')layout();});
 let dv=0,dvAnim=null;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function frame(now){
-  if(dvAnim){const p=Math.min(1,(now-dvAnim.t)/dvAnim.dur);dv=dvAnim.from+(dvAnim.to-dvAnim.from)*ease(p);if(p>=1){const cb=dvAnim.done;dvAnim=null;cb&&cb();}}
+  if(dvAnim){const p=Math.min(1,(now-dvAnim.t)/dvAnim.dur);dv=dvAnim.from+(dvAnim.to-dvAnim.from)*(dvAnim.ez||ease)(p);if(p>=1){const cb=dvAnim.done;dvAnim=null;cb&&cb();}}
   // cel: zdjęcie na ekranie LCD ląduje dokładnie tam i w tej wielkości, w jakiej pokaże je galeria
   const T=diveTarget();
   const S=1+(T.S-1)*Math.pow(dv,2.2);
   const cx=ox+(SC.x+SC.w/2)*k,cy=oy+(SC.y+SC.h/2)*k;
   const mx=(T.x-cx)*ease(dv),my=(T.y-cy)*ease(dv);
   Lbg.style.transform=Lscr.style.transform=`translate(${mx}px,${my}px) scale(${S})`;
+  const bl=mode==='diving'||mode==='surfacing'?Math.min(4,dv*5):0;Lbg.style.filter=bl>.05?`blur(${bl}px)`:'';
   lcdHi.style.opacity=Math.min(1,Math.max(0,(dv-.25)/.3));
   lcdHi.style.filter=`brightness(${.55+.45*Math.pow(dv,3)})`;
   requestAnimationFrame(frame);
@@ -263,7 +269,43 @@ function startDive(after){
   afterEnter=typeof after==='function'?after:null;
   mode='diving';stage.classList.add('diving');tgtCache=null;
   if(photos.length)lcdHi.style.backgroundImage=`url("${photos[cur].src}")`;
-  dvAnim={t:performance.now(),dur:2600,from:0,to:1,done:()=>enterInside()};
+  shutterSound(0.52);
+  // szybki najazd: rusza powoli i gwałtownie przyspiesza
+  dvAnim={t:performance.now(),dur:620,from:0,to:1,ez:t=>t*t*t*t};
+  // kłap migawki tuż przed ekranem → za lamelami już galeria → otwarcie
+  setTimeout(()=>shutter(()=>{dvAnim=null;dv=1;enterInside(true);}),500);
+}
+/* migawka szczelinowa: dwie lamele domykają kadr i się rozsuwają */
+const shut=document.getElementById('shutter');
+function shutter(mid){
+  const [a,b]=shut.children;
+  const close={duration:120,easing:'cubic-bezier(.55,0,.9,.4)',fill:'forwards'};
+  a.animate([{transform:'translateY(-101%)'},{transform:'translateY(0)'}],close);
+  const c=b.animate([{transform:'translateY(101%)'},{transform:'translateY(0)'}],close);
+  c.onfinish=()=>{mid&&mid();
+    setTimeout(()=>{
+      const open={duration:260,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'};
+      a.animate([{transform:'translateY(0)'},{transform:'translateY(-101%)'}],open);
+      b.animate([{transform:'translateY(0)'},{transform:'translateY(101%)'}],open);
+    },60);
+  };
+}
+/* „klik-klak” migawki — dwa krótkie trzaski z WebAudio */
+function shutterSound(vol=.5){
+  try{
+    actx=actx||new AudioContext();const t0=actx.currentTime;
+    [[0,2600,1],[0.075,1800,.8]].forEach(([dt,f,g])=>{
+      const n=actx.createBuffer(1,actx.sampleRate*.04,actx.sampleRate),d=n.getChannelData(0);
+      for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);
+      const src=actx.createBufferSource();src.buffer=n;
+      const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=1.4;
+      const gn=actx.createGain();gn.gain.value=vol*g;
+      src.connect(bp).connect(gn).connect(actx.destination);src.start(t0+.5+dt);
+      const o=actx.createOscillator(),og=actx.createGain();o.frequency.value=140;
+      og.gain.setValueAtTime(vol*.35*g,t0+.5+dt);og.gain.exponentialRampToValueAtTime(.001,t0+.5+dt+.05);
+      o.connect(og).connect(actx.destination);o.start(t0+.5+dt);o.stop(t0+.56+dt);
+    });
+  }catch(_){}
 }
 scr.addEventListener('click',()=>startDive());
 /* podstrony: cyk flesza z lampy na aparacie, w błysku napisy zamieniają się w treść */
@@ -289,10 +331,15 @@ addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&mode==='idle'&
 function surface(){
   if(mode!=='inside')return;
   stopShow();closeAll();
-  ui.classList.remove('on');stage.style.visibility='visible';
   mode='surfacing';tgtCache=null;
   if(photos.length)lcdHi.style.backgroundImage=`url("${photos[cur].src}")`;
-  dvAnim={t:performance.now()+500,dur:2000,from:1,to:0,done:()=>{mode='idle';stage.classList.remove('diving');}};
+  shutterSound(0.4);
+  // w drugą stronę: kłap, za lamelami scena, szybki odjazd
+  setTimeout(()=>shutter(()=>{
+    ui.style.transition='none';ui.classList.remove('on');stage.style.visibility='visible';
+    requestAnimationFrame(()=>ui.style.transition='');
+    dvAnim={t:performance.now()+60,dur:700,from:1,to:0,ez:t=>1-Math.pow(1-t,4),done:()=>{mode='idle';stage.classList.remove('diving');}};
+  }),500);
 }
 
 /* =========================================================
@@ -354,10 +401,11 @@ function drawHist(img){
   }catch(_){hc.clearRect(0,0,300,128);}
 }
 
-function enterInside(){
+function enterInside(instant){
   mode='inside';
+  if(instant){ui.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>ui.style.transition=''));}
   ui.classList.add('on');
-  setTimeout(()=>{if(mode==='inside')stage.style.visibility='hidden';},800);
+  setTimeout(()=>{if(mode==='inside')stage.style.visibility='hidden';},instant?0:800);
   if(photos.length)show(cur,true);
   if(afterEnter){const f=afterEnter;afterEnter=null;setTimeout(f,450);}
 }
