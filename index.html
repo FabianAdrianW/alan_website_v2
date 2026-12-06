@@ -28,7 +28,7 @@ body{background:#000;color:var(--ink);font:13px/1.4 "SF Mono",ui-monospace,Menlo
 html.lock #top{opacity:0;pointer-events:none}
 
 /* ---------- PIERWSZY EKRAN: scena w ramie ---------- */
-#hero{position:relative;height:100vh;height:100svh;min-height:520px;padding:var(--hd) var(--edge) var(--edge)}
+#hero{position:relative;height:100vh;height:100svh;min-height:520px}
 
 /* ---------- SEKCJE NA PAPIERZE ---------- */
 .paper{position:relative;background:var(--paper);color:var(--ink2);overflow:hidden}
@@ -76,7 +76,7 @@ html.lock #top{opacity:0;pointer-events:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- ŚWIAT ZE ZDJĘCIA (warstwy głębi) ---------- */
-#stage{position:relative;width:100%;height:100%;overflow:hidden;background:#0b0b0b;border-radius:3px}
+#stage{position:relative;width:100%;height:100%;overflow:hidden;background:#0b0b0b;contain:paint}
 #world{position:absolute;left:0;top:0}
 .L{position:absolute;inset:0}
 .diving .L{will-change:transform}
@@ -400,7 +400,9 @@ function diveTarget(){
 }
 addEventListener('resize',()=>tgtCache=null);
 requestAnimationFrame(frame);
-requestAnimationFrame(()=>{veil.style.opacity=0;mode='idle';});
+// odsłoń scenę dopiero, gdy oba obrazy są w pełni zdekodowane — bez rysowania kawałkami
+Promise.all([...world.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve()))
+  .then(()=>requestAnimationFrame(()=>{veil.style.opacity=0;mode='idle';}));
 
 let afterEnter=null;
 let entry='camera';
@@ -422,7 +424,6 @@ function resetScene(){
   dv=0;dvAnim=null;stage.classList.remove('diving');
   [Lbg,Lfig,Lscr].forEach(l=>{l.style.transform='';l.style.filter='';});
   lcdHi.style.opacity=0;
-  world.style.display='none';void world.offsetHeight;world.style.display='';
   layout();
 }
 /* wyjście z aparatu prosto do sekcji strony (z szybkiego menu Q) */
@@ -586,7 +587,6 @@ function enterInside(instant){
   mode='inside';document.documentElement.classList.add('lock');
   if(instant){ui.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>ui.style.transition=''));}
   ui.classList.add('on');
-  setTimeout(()=>{if(mode==='inside')stage.style.visibility='hidden';},instant?0:800);
   if(indexOn)showIndex(false);
   if(photos.length)show(cur,true);
   if(afterEnter){const f=afterEnter;afterEnter=null;setTimeout(f,450);}
