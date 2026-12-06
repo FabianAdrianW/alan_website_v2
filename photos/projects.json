@@ -1,0 +1,226 @@
+[
+ {
+  "id": "roze",
+  "nazwa": "Róże",
+  "rok": "2026",
+  "kadry": [
+   "009",
+   "010",
+   "011"
+  ],
+  "okladka": "009",
+  "opis": ""
+ },
+ {
+  "id": "doda-smolasty",
+  "nazwa": "Doda & Smolasty",
+  "rok": "2023–24",
+  "kadry": [
+   "051",
+   "052",
+   "053",
+   "054",
+   "074",
+   "076",
+   "077"
+  ],
+  "okladka": "051",
+  "opis": ""
+ },
+ {
+  "id": "tajlandia",
+  "nazwa": "Tajlandia",
+  "rok": "2024",
+  "kadry": [
+   "049",
+   "056",
+   "059",
+   "060",
+   "061",
+   "062",
+   "063",
+   "064"
+  ],
+  "okladka": "049",
+  "opis": ""
+ },
+ {
+  "id": "cialo",
+  "nazwa": "Ciało",
+  "rok": "2023–24",
+  "kadry": [
+   "055",
+   "057",
+   "080"
+  ],
+  "okladka": "055",
+  "opis": ""
+ },
+ {
+  "id": "lessless",
+  "nazwa": "lessless",
+  "rok": "2023–24",
+  "kadry": [
+   "045",
+   "066",
+   "068",
+   "069",
+   "070",
+   "072"
+  ],
+  "okladka": "045",
+  "opis": ""
+ },
+ {
+  "id": "chorwacja",
+  "nazwa": "Chorwacja",
+  "rok": "2023",
+  "kadry": [
+   "078",
+   "081",
+   "082",
+   "083",
+   "084"
+  ],
+  "okladka": "078",
+  "opis": ""
+ },
+ {
+  "id": "bitamina",
+  "nazwa": "Bitamina × Mietha",
+  "rok": "2023",
+  "kadry": [
+   "088",
+   "089",
+   "090"
+  ],
+  "okladka": "088",
+  "opis": ""
+ },
+ {
+  "id": "emily",
+  "nazwa": "Emily",
+  "rok": "2023",
+  "kadry": [
+   "071",
+   "092",
+   "093",
+   "094",
+   "097",
+   "099"
+  ],
+  "okladka": "071",
+  "opis": ""
+ },
+ {
+  "id": "madebydrk",
+  "nazwa": "madebydrk",
+  "rok": "2023",
+  "kadry": [
+   "098",
+   "100",
+   "102"
+  ],
+  "okladka": "098",
+  "opis": ""
+ },
+ {
+  "id": "akrobatyka",
+  "nazwa": "Akrobatyka",
+  "rok": "2022",
+  "kadry": [
+   "116",
+   "119",
+   "121"
+  ],
+  "okladka": "116",
+  "opis": ""
+ },
+ {
+  "id": "basen",
+  "nazwa": "Basen",
+  "rok": "2021",
+  "kadry": [
+   "127",
+   "128",
+   "129"
+  ],
+  "okladka": "127",
+  "opis": ""
+ },
+ {
+  "id": "grecja",
+  "nazwa": "Grecja",
+  "rok": "2019",
+  "kadry": [
+   "145",
+   "147",
+   "148"
+  ],
+  "okladka": "145",
+  "opis": ""
+ },
+ {
+  "id": "kolumny",
+  "nazwa": "Kolumny",
+  "rok": "2019",
+  "kadry": [
+   "156",
+   "157",
+   "158"
+  ],
+  "okladka": "156",
+  "opis": ""
+ },
+ {
+  "id": "bordo",
+  "nazwa": "Bordo",
+  "rok": "2019",
+  "kadry": [
+   "161",
+   "162",
+   "163"
+  ],
+  "okladka": "161",
+  "opis": ""
+ },
+ {
+  "id": "margott",
+  "nazwa": "Margott",
+  "rok": "2019",
+  "kadry": [
+   "164",
+   "165",
+   "166"
+  ],
+  "okladka": "164",
+  "opis": ""
+ },
+ {
+  "id": "no-light",
+  "nazwa": "No light without darkness",
+  "rok": "2018–19",
+  "kadry": [
+   "150",
+   "160",
+   "167",
+   "168",
+   "169",
+   "171"
+  ],
+  "okladka": "167",
+  "opis": ""
+ },
+ {
+  "id": "martina",
+  "nazwa": "Martina — powietrze",
+  "rok": "2018",
+  "kadry": [
+   "172",
+   "173",
+   "174"
+  ],
+  "okladka": "172",
+  "opis": ""
+ }
+]
