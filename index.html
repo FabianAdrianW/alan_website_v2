@@ -99,7 +99,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* wielki podpis na papierze, za postacią */
 #wm,.wm{position:absolute;left:18%;top:9.5%;transform:rotate(10.5deg);transform-origin:0 0;font:400 calc(var(--u)*12.5)/1 var(--disp);letter-spacing:.005em;color:#1f1f1f;mix-blend-mode:multiply;opacity:.86;white-space:nowrap;pointer-events:none;user-select:none}
 /* napisy na papierowym tle — leżą w płaszczyźnie zdjęcia (pochylone jak tło) */
-#menu{position:absolute;left:16.6%;top:43%;width:16.5%;z-index:2;transform:rotate(10.5deg);transform-origin:0 0;transition:opacity .5s}
+#menu{position:absolute;left:17.1%;top:37.5%;width:16.5%;z-index:2;transform:rotate(10.5deg);transform-origin:0 0;transition:opacity .5s}
 #menu .sig{display:block;font:500 calc(var(--u)*.78)/1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.32em;text-transform:uppercase;color:#2a2a2a;mix-blend-mode:multiply;margin-bottom:calc(var(--u)*.9)}
 #menu .v{display:none;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*.35)}
 #menu[data-v=menu] .v[data-v=menu],#menu[data-v=about] .v[data-v=about],#menu[data-v=contact] .v[data-v=contact]{display:flex}
@@ -112,6 +112,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #menu a.big{font-size:calc(var(--u)*2.7);line-height:1.05;margin-top:calc(var(--u)*.4);text-transform:none}
 #menu .lbl{margin-top:calc(var(--u)*.3);font:500 calc(var(--u)*.68)/1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:#4a4a4a;mix-blend-mode:multiply}
 #menu button.back{font:500 calc(var(--u)*.78)/1 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.24em;margin-top:calc(var(--u)*.9)}
+/* delikatny połysk farby: refleks przechodzi przez całe menu z góry na dół */
+#menu .v[data-v=menu]>*{color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(100deg,#141414 0 42%,#5f5f5f 50%,#141414 58% 100%);background-size:320% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;animation:inkGlint 8s cubic-bezier(.45,0,.25,1) infinite}
+#menu .v[data-v=menu]>:nth-child(2){animation-delay:.14s}
+#menu .v[data-v=menu]>:nth-child(3){animation-delay:.28s}
+#menu .v[data-v=menu]>:nth-child(4){animation-delay:.42s}
+@keyframes inkGlint{0%,62%{background-position:100% 0}100%{background-position:0 0}}
+#menu .v[data-v=menu]>:hover,#menu .v[data-v=menu]>:focus-visible{-webkit-text-fill-color:#ff4a14;background:none;animation:none}
+@media (prefers-reduced-motion:reduce){#menu .v[data-v=menu]>*{animation:none}}
 #menu button:hover,#menu a:hover,#menu button:focus-visible,#menu a:focus-visible{color:#ff4a14;opacity:1;mix-blend-mode:normal;text-shadow:0 0 calc(var(--u)*.6) rgba(255,90,20,.55),0 0 calc(var(--u)*1.8) rgba(255,70,10,.25);transform:translateX(calc(var(--u)*.4));outline:0}
 #shutter{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
 #shutter i{position:absolute;left:0;right:0;height:50.5%;background:repeating-linear-gradient(180deg,#0a0a0b 0 calc(25% - 1px),#1a1b1d calc(25% - 1px) 25%),#0a0a0b}
