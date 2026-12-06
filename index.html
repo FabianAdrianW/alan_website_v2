@@ -111,6 +111,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .diving #ftg{opacity:0}
 #ftgTop{position:absolute;top:calc(var(--hd)/2);left:50%;z-index:3;transform:translate(-100%,-50%) scaleX(1.32);transform-origin:100% 50%;font:400 15px/1 var(--disp);letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:#e4e2de;white-space:nowrap;pointer-events:none;user-select:none}
 html:not(.narrow) #ftg,html.narrow #ftgTop,html.lock #ftgTop{display:none}
+@media (min-width:821px){
+  #hero{padding:0}
+  #stage{border-radius:0}
+  #top{height:calc(var(--hd) + 14px)}
+  #top .brand,#top .cta{padding:11px 20px 10px;border-radius:999px;border:1px solid transparent;transition:color .25s,background-color .4s,border-color .4s,box-shadow .4s,backdrop-filter .4s}
+  html.inHero #top{mix-blend-mode:normal}
+  html.inHero #top .brand,html.inHero #top .cta{color:#f4f2ee;background:rgba(18,18,18,.26);border-color:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.22)}
+  html.inHero #top .cta:hover,html.inHero #top .cta:focus-visible{color:#fff;background:rgba(255,74,20,.55);border-color:rgba(255,140,100,.55);text-shadow:none}
+  #ftgTop{top:calc(var(--hd)/2 + 7px);mix-blend-mode:difference}
+}
 .L img,.L video{display:block;width:100%;height:100%;object-fit:cover}
 #scr{position:absolute;left:59.20%;top:27.08%;width:7.38%;height:7.57%;cursor:pointer;border-radius:2px;overflow:hidden;outline:0}
 #lcdHi{position:absolute;left:59.20%;top:27.08%;width:7.38%;height:7.57%;border-radius:3px;background:#000 url(photos/001_DFlBwdFMvqQ.jpg) center/contain no-repeat;filter:brightness(.55);opacity:0}
@@ -868,6 +878,7 @@ loadPhotos().then(()=>{
 $('allBtn').onclick=()=>openDirect(0,null);
 $('navPort').onclick=()=>{scrollY<80?startDive():openDirect(0);};
 addEventListener('resize',()=>{if(mode==='idle')layout();});
+{const hero=document.getElementById('hero'),r=document.documentElement;const upd=()=>r.classList.toggle('inHero',hero.getBoundingClientRect().bottom>90);addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();}
 </script>
 </body>
 </html>
